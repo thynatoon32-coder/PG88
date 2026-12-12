@@ -3,17 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tropical Lobby — Katalog Game & Koin Virtual</title>
+  <title>PG77 SLOT — Masuk, Daftar &amp; Lobby Utama</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
-      --bg-deep: #0b2447;
-      --panel-dark: rgba(9, 25, 48, 0.78);
-      --gold-1: #fde047;
-      --gold-2: #eab308;
-      --gold-3: #ca8a04;
-      --ink-light: #f8fafc;
-      --ink-dark: #0f172a;
+      /* Ganti URL di bawah jika menggunakan gambar background sendiri */
+      --bg-login-image: url('');
+      --bg-lobby-image: url('');
     }
 
     * {
@@ -25,1011 +21,1795 @@
 
     body {
       min-height: 100vh;
-      color: var(--ink-light);
-      background:
-        linear-gradient(180deg, rgba(14, 116, 144, 0.22) 0%, rgba(253, 224, 71, 0.14) 68%, rgba(245, 158, 11, 0.35) 100%),
-        radial-gradient(circle at 85% 12%, rgba(254, 240, 138, 0.85) 0%, rgba(250, 204, 21, 0.25) 16%, transparent 32%),
-        linear-gradient(180deg, #38bdf8 0%, #7dd3fc 48%, #bae6fd 66%, #fde68a 67%, #f59e0b 100%);
-      padding-bottom: 76px;
       overflow-x: hidden;
+      color: #ffffff;
+      user-select: none;
     }
 
-    /* Dekorasi pantai & ombak */
-    .beach-scene {
+    /* ================= PENGATURAN TAMPILAN ANTAR HALAMAN ================= */
+    .page-view {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    .page-view.active-view {
+      display: flex;
+    }
+
+    /* =====================================================================
+       BAGIAN 1: HALAMAN MASUK & DAFTAR (LOGIN VIEW)
+       ===================================================================== */
+    #loginView {
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        var(--bg-login-image),
+        linear-gradient(180deg, #4db8f0 0%, #8cd6f8 46%, #d0f0fd 56%, #f4e2b8 68%, #deb878 100%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .beach-backdrop {
       position: fixed;
       inset: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
       z-index: 0;
-      overflow: hidden;
+      pointer-events: none;
     }
 
-    .ocean-band {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 52%;
-      height: 18%;
-      background: linear-gradient(180deg, #0284c7 0%, #0ea5e9 65%, #67e8f9 100%);
-      border-top: 2px solid rgba(255, 255, 255, 0.45);
-    }
-
-    .sand-band {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 31%;
-      background: linear-gradient(180deg, #fef08a 0%, #fcd34d 38%, #f59e0b 100%);
-      border-top: 4px dashed rgba(255, 255, 255, 0.65);
-    }
-
-    .palm-left {
-      position: absolute;
-      left: -24px;
-      bottom: 18%;
-      width: 190px;
-      height: 290px;
-      opacity: 0.42;
-      background: radial-gradient(circle at 60% 20%, rgba(21, 128, 61, 0.85), transparent 65%);
-      border-radius: 50%;
-      filter: blur(2px);
-    }
-
-    .app-shell {
+    .landing-wrapper {
       position: relative;
-      z-index: 1;
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 10px 14px 20px;
+      z-index: 2;
+      width: 100%;
+      max-width: 820px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-top: -10px;
     }
 
-    /* Top Bar */
-    .top-bar {
+    .logo-emblem {
+      width: 100%;
+      max-width: 490px;
+      margin-bottom: 30px;
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.38));
+      animation: floatLogo 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 64px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .btn-tropical {
+      min-width: 230px;
+      padding: 14px 36px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #32a8df 0%, #2076be 52%, #135ca3 100%);
+      border: 2.5px solid #0d3c6e;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 3px rgba(10, 42, 82, 0.5),
+        0 6px 14px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-tropical:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.08);
+    }
+
+    .cs-footer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow:
+        -1.5px -1.5px 0 #155da8,
+         1.5px -1.5px 0 #155da8,
+        -1.5px  1.5px 0 #155da8,
+         1.5px  1.5px 0 #155da8,
+         0 2px 5px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .cs-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: 2px solid #ffffff;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 14px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+      text-shadow: none;
+    }
+
+    /* ================= MODAL UMUM (AUTH & RIWAYAT TRANSAKSI) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 20, 38, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #0f294a 0%, #09192f 100%);
+      border: 2.5px solid #facc15;
+      border-radius: 18px;
+      padding: 22px;
+      color: #f8fafc;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+    }
+
+    .auth-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: rgba(239, 68, 68, 0.75);
+    }
+
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #bae6fd; margin-bottom: 4px; }
+    .auth-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid rgba(147, 197, 253, 0.35); background: rgba(15, 23, 42, 0.9);
+      color: #fff; font-size: 14px; outline: none;
+    }
+    .auth-input:focus { border-color: #fde047; }
+
+    .btn-submit {
+      width: 100%; margin-top: 6px; padding: 12px; border: none; border-radius: 11px;
+      font-size: 15px; font-weight: 900; color: #0f172a;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%); cursor: pointer;
+    }
+
+    .switch-hint { margin-top: 12px; font-size: 12px; color: #cbd5e1; text-align: center; }
+    .switch-hint button { background: none; border: none; color: #fde047; font-weight: 800; cursor: pointer; text-decoration: underline; }
+    .error-msg {
+      display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444;
+      color: #fca5a5; font-size: 12px; padding: 8px; border-radius: 8px; margin-bottom: 10px; text-align: left;
+    }
+
+    /* ================= MODAL RIWAYAT TRANSAKSI ALL ================= */
+    .tx-modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #0f294a 0%, #09192f 100%);
+      border: 2.5px solid #facc15;
+      border-radius: 20px;
+      padding: 20px;
+      color: #f8fafc;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.75);
+    }
+
+    .tx-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tx-stat-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .tx-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+
+    .tx-stat-val {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .tx-filter-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tx-tab {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(147, 197, 253, 0.4);
+      background: rgba(30, 58, 138, 0.55);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tx-tab.active {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      border-color: #ffffff;
+      color: #1e1b4b;
+    }
+
+    .tx-list-container {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      min-height: 220px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+
+    .tx-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .tx-type-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .tx-icon-in { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .tx-icon-out { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .tx-icon-game { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.4); }
+
+    .tx-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .tx-item-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .tx-amount.plus { color: #4ade80; }
+    .tx-amount.minus { color: #f87171; }
+    .tx-amount.neutral { color: #fde047; }
+
+    .tx-status-badge {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(134, 239, 172, 0.35);
+    }
+
+    .tx-footer-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--panel-dark);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      border-radius: 14px;
-      padding: 8px 12px;
-      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25);
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(250, 204, 21, 0.22);
     }
 
-    .profile-pill {
+    .btn-tx-secondary {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      background: rgba(30, 58, 138, 0.65);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-tx-secondary:hover { filter: brightness(1.12); }
+
+    /* =====================================================================
+       BAGIAN 2: HALAMAN LOBBY UTAMA (LOBBY VIEW)
+       ===================================================================== */
+    #lobbyView {
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        var(--bg-lobby-image),
+        linear-gradient(180deg, #1b78d1 0%, #58c2f6 48%, #c9eefc 63%, #f7e4bc 75%, #dfb774 100%);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 18px;
+    }
+
+    .top-left-capsules {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .profile-capsule {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: linear-gradient(180deg, rgba(16, 48, 86, 0.88) 0%, rgba(8, 25, 52, 0.92) 100%);
+      border: 2px solid #facc15;
       border-radius: 999px;
-      padding: 5px 12px 5px 6px;
+      padding: 4px 18px 4px 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      border: 2px solid #fffbeb;
+      display: grid;
+      place-items: center;
+      color: #451a03;
+      font-size: 18px;
+      overflow: hidden;
       flex-shrink: 0;
     }
 
-    .avatar-badge {
-      width: 34px;
-      height: 34px;
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .profile-id {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .balance-capsule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(16, 48, 86, 0.88) 0%, rgba(8, 25, 52, 0.92) 100%);
+      border: 2px solid #facc15;
+      border-radius: 999px;
+      padding: 5px 7px 5px 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .coin-badge {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold-1), var(--gold-3));
-      color: var(--ink-dark);
-      display: grid;
-      place-items: center;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #eab308);
+      border: 2px solid #92400e;
+      color: #78350f;
       font-weight: 900;
       font-size: 14px;
-    }
-
-    .vip-tag {
-      font-size: 10px;
-      font-weight: 800;
-      background: #f97316;
-      color: #fff;
-      padding: 1px 6px;
-      border-radius: 999px;
-      margin-right: 4px;
-    }
-
-    .coin-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--gold-1);
-      margin-top: 2px;
-    }
-
-    .topup-plus {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      color: #052e16;
-      font-weight: 900;
-      cursor: pointer;
       display: grid;
       place-items: center;
     }
 
-    .ticker-wrap {
-      flex: 1;
-      min-width: 140px;
-      overflow: hidden;
-      background: rgba(15, 23, 42, 0.65);
-      border-radius: 999px;
-      padding: 6px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
+    .balance-value {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      padding-right: 4px;
     }
 
-    .ticker-track {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #fef08a;
-      font-weight: 600;
-    }
-
-    .top-shortcuts {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .shortcut-btn {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      color: #f8fafc;
-      border-radius: 10px;
-      padding: 6px 9px;
-      font-size: 10px;
-      font-weight: 700;
+    .btn-plus-green {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #dcfce7;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-right-icons {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .top-icon-btn {
+      position: relative;
+      background: none;
+      border: none;
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .shortcut-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold-1);
-    }
-
-    .shortcut-btn i {
-      font-size: 13px;
-      color: var(--gold-1);
-    }
-
-    /* Filter & Category Bar */
-    .filter-strip {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--panel-dark);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 14px;
-      padding: 8px 12px;
-    }
-
-    .cat-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .cat-btn {
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(15, 23, 42, 0.7);
-      color: #e2e8f0;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 6px 13px;
-      border-radius: 999px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 0.15s ease;
     }
 
-    .cat-btn.active,
-    .cat-btn:hover {
-      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
-      color: var(--ink-dark);
-      border-color: #fff;
+    .top-icon-btn:hover {
+      transform: translateY(-2px);
     }
 
-    .filter-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .filter-input,
-    .filter-select {
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      border: 1px solid rgba(253, 224, 71, 0.45);
+    .icon-box {
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      outline: none;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
     }
 
-    .filter-select option {
-      background: #0f172a;
-      color: #fff;
+    .ic-inbox { background: linear-gradient(180deg, #f472b6, #db2777); }
+    .ic-event { background: linear-gradient(180deg, #fbbf24, #d97706); }
+    .ic-hadiah { background: linear-gradient(180deg, #c084fc, #7e22ce); }
+    .ic-transaksi { background: linear-gradient(180deg, #facc15, #ca8a04); color: #1e293b; }
+    .ic-keluar { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+
+    .notif-dot {
+      position: absolute;
+      top: -4px;
+      right: 2px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      display: grid;
+      place-items: center;
     }
 
-    /* Main Grid */
-    .catalog-section {
-      margin-top: 14px;
+    /* FILTER TABS BAR */
+    .category-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 4px 18px 8px;
     }
 
-    .section-header {
+    .cat-pill {
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .cat-pill.active {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      border-color: #ffffff;
+      color: #1e1b4b;
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.55);
+    }
+
+    /* MAIN STAGE */
+    .main-stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 4px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      padding: 4px 24px 8px 18px;
+      gap: 16px;
     }
 
-    .section-title {
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      color: #fff;
+    .beach-character {
+      width: 245px;
+      flex-shrink: 0;
+      align-self: flex-end;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
     }
 
-    .section-meta {
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      padding: 3px 10px;
-      border-radius: 999px;
-      color: var(--gold-1);
-    }
-
-    .games-grid {
+    .catalog-grid {
+      flex: 1;
+      max-width: 940px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .game-card {
       position: relative;
-      background: rgba(15, 23, 42, 0.84);
-      border: 2px solid rgba(253, 224, 71, 0.7);
+      aspect-ratio: 1 / 1.04;
       border-radius: 16px;
+      border: 2.5px solid #fde047;
+      background: #0f172a;
       overflow: hidden;
-      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.35);
       cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      display: flex;
-      flex-direction: column;
     }
 
     .game-card:hover {
-      transform: translateY(-4px) scale(1.01);
+      transform: translateY(-4px) scale(1.03);
       border-color: #ffffff;
-      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 24px rgba(250, 204, 21, 0.5);
     }
 
-    .badge-pill {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      z-index: 2;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      background: linear-gradient(135deg, #ef4444, #f97316);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    .game-card.selected {
+      outline: 3.5px solid #38bdf8;
+      transform: translateY(-3px);
     }
 
-    .thumb-box {
-      aspect-ratio: 1 / 1;
-      width: 100%;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      display: grid;
-      place-items: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .thumb-box img {
+    .game-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .fallback-art {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px;
+    .card-ribbon-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-bottom-right-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-caption-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.88) 65%);
+      padding: 16px 6px 6px;
       text-align: center;
     }
 
-    .fallback-art i {
-      font-size: 28px;
-      color: var(--gold-1);
-    }
-
-    .fallback-art span {
-      font-size: 11px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .card-footer {
-      padding: 8px 10px;
-      background: rgba(9, 20, 38, 0.94);
-      border-top: 1px solid rgba(253, 224, 71, 0.25);
-    }
-
-    .game-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
+    .card-game-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .game-provider {
-      font-size: 10px;
-      color: #93c5fd;
-      margin-top: 2px;
-      font-weight: 600;
+    .card-game-prov {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fde047;
+      text-transform: uppercase;
     }
 
-    /* Bottom Dock */
+    /* BOTTOM DOCK BAR */
     .bottom-dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 20;
-      background: var(--panel-dark);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(253, 224, 71, 0.35);
-      padding: 8px 14px;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 18px 10px;
     }
 
-    .dock-inner {
-      max-width: 1320px;
-      margin: 0 auto;
+    .dock-blue-pill {
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+      border: 2.5px solid #60a5fa;
+      border-radius: 999px;
+      padding: 6px 24px 6px 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
     }
 
-    .dock-actions {
+    .dock-left-group {
       display: flex;
+      align-items: center;
       gap: 8px;
     }
 
-    .dock-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 9px 14px;
-      font-size: 12px;
+    .btn-live-chat {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid #fef9c3;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #1e1b4b;
+      font-size: 13.5px;
       font-weight: 900;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      cursor: pointer;
     }
 
-    .btn-gold {
-      background: linear-gradient(180deg, var(--gold-1), var(--gold-2));
-      color: var(--ink-dark);
+    .btn-promosi {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
     }
 
-    .btn-ghost {
-      background: rgba(30, 41, 59, 0.9);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-    }
-
-    .dock-nav {
+    .dock-center-nav {
       display: flex;
-      gap: 14px;
-      font-size: 11px;
-      font-weight: 700;
+      align-items: center;
+      gap: 32px;
     }
 
-    .dock-link {
+    .dock-nav-item {
       background: none;
       border: none;
-      color: #e2e8f0;
-      cursor: pointer;
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-    }
-
-    .dock-link:hover {
-      color: var(--gold-1);
-    }
-
-    /* Modal Simulasi */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.75);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      background: #0f172a;
-      border: 2px solid var(--gold-2);
-      border-radius: 18px;
-      padding: 20px;
-      color: #f8fafc;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .close-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: none;
-      color: #fff;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      cursor: pointer;
+      gap: 3px;
+      font-size: 12px;
       font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
     }
 
-    .sim-box {
-      background: rgba(30, 41, 59, 0.8);
-      border-radius: 12px;
-      padding: 14px;
-      margin: 12px 0;
-      font-size: 13px;
-      line-height: 1.5;
+    .dock-nav-item i { font-size: 19px; }
+    .dock-nav-item.active i { color: #7dd3fc; }
+    .dock-nav-item:hover { color: #fde047; transform: translateY(-2px); }
+
+    .btn-mulai-game {
+      padding: 10px 28px;
+      border-radius: 999px;
+      border: 3px solid #fef9c3;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #1e1b4b;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-mulai-game:hover { transform: scale(1.04); }
+    .btn-mulai-game i { font-size: 22px; }
+
+    .mulai-text-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.02;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: left;
     }
 
     .toast {
       position: fixed;
-      right: 16px;
-      bottom: 84px;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 60;
-      background: #0f172a;
-      color: var(--gold-1);
-      border: 1px solid var(--gold-2);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: all 0.2s ease;
-      pointer-events: none;
+      background: rgba(9, 25, 52, 0.95);
+      border: 2px solid #facc15;
+      color: #fef08a;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: none;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    @media (max-width: 980px) {
+      .beach-character { display: none; }
+      .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dock-center-nav { gap: 14px; }
     }
 
     @media (max-width: 640px) {
-      .top-shortcuts,
-      .dock-nav {
-        display: none;
-      }
-      .games-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
+      .logo-emblem { max-width: 330px; margin-bottom: 24px; }
+      .action-buttons { gap: 16px; }
+      .btn-tropical { min-width: 145px; padding: 12px 18px; font-size: 19px; }
+      .cs-footer { font-size: 12px; }
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dock-center-nav { display: none; }
+      .tx-summary-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="beach-scene" aria-hidden="true">
-    <div class="palm-left"></div>
-    <div class="ocean-band"></div>
-    <div class="sand-band"></div>
+
+  <!-- =======================================================================
+       VIEW 1: HALAMAN MASUK & DAFTAR
+       ======================================================================= -->
+  <section id="loginView" class="page-view">
+    <svg class="beach-backdrop" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4bb7ef" />
+          <stop offset="60%" stop-color="#9be0fa" />
+          <stop offset="100%" stop-color="#e3f6fe" />
+        </linearGradient>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1986c8" />
+          <stop offset="50%" stop-color="#2faee8" />
+          <stop offset="100%" stop-color="#7ce4f7" />
+        </linearGradient>
+        <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f8e8c8" />
+          <stop offset="45%" stop-color="#ecd09b" />
+          <stop offset="100%" stop-color="#d7ad6a" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="470" fill="url(#skyGrad)" />
+      <g fill="#ffffff" opacity="0.93">
+        <circle cx="135" cy="145" r="88" /><circle cx="225" cy="160" r="72" /><circle cx="65" cy="180" r="68" />
+        <circle cx="485" cy="340" r="55" /><circle cx="545" cy="348" r="46" />
+        <circle cx="915" cy="340" r="54" /><circle cx="972" cy="348" r="45" />
+        <circle cx="1310" cy="150" r="95" /><circle cx="1218" cy="175" r="74" /><circle cx="1392" cy="185" r="76" />
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
+        <path d="M322 146 Q330 138 336 146 Q342 138 350 146" />
+        <path d="M1115 170 Q1122 163 1128 170 Q1134 163 1141 170" />
+      </g>
+      <path d="M0 445 Q175 335 375 435 L520 445 L0 445 Z" fill="#64a4d8" opacity="0.72" />
+      <path d="M1440 445 Q1255 325 1035 435 L890 445 L1440 445 Z" fill="#64a4d8" opacity="0.72" />
+      <path d="M0 450 Q145 372 315 450 Z" fill="#3a7ca5" />
+      <path d="M1440 450 Q1275 368 1105 450 Z" fill="#3a7ca5" />
+      <rect y="445" width="1440" height="190" fill="url(#seaGrad)" />
+      <path d="M0 535 Q225 562 252 612 Q278 672 720 672 Q1162 672 1188 612 Q1215 562 1440 535 L1440 810 L0 810 Z" fill="url(#sandGrad)" />
+      <path d="M0 535 Q225 562 252 612 Q278 672 720 672 Q1162 672 1188 612 Q1215 562 1440 535" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.9" />
+      <g fill="#458225">
+        <circle cx="28" cy="542" r="66" /><circle cx="96" cy="562" r="54" />
+        <circle cx="1412" cy="542" r="66" /><circle cx="1344" cy="562" r="54" />
+      </g>
+      <g fill="#6bb33d">
+        <circle cx="20" cy="566" r="50" /><circle cx="88" cy="582" r="44" />
+        <circle cx="1420" cy="566" r="50" /><circle cx="1352" cy="582" r="44" />
+      </g>
+      <g>
+        <path d="M-12 558 Q64 410 115 265 L133 270 Q86 418 16 565 Z" fill="#89542e" />
+        <g fill="#4f942d">
+          <path d="M122 268 Q45 225 -15 275 Q52 252 122 268 Z" />
+          <path d="M122 268 Q55 185 5 205 Q68 212 122 268 Z" />
+          <path d="M122 268 Q115 170 65 160 Q105 198 122 268 Z" />
+          <path d="M122 268 Q185 175 235 205 Q172 208 122 268 Z" />
+          <path d="M122 268 Q205 225 255 275 Q185 248 122 268 Z" />
+        </g>
+      </g>
+      <g>
+        <path d="M1452 558 Q1376 410 1325 265 L1307 270 Q1354 418 1424 565 Z" fill="#89542e" />
+        <g fill="#4f942d">
+          <path d="M1318 268 Q1395 225 1455 275 Q1388 252 1318 268 Z" />
+          <path d="M1318 268 Q1385 185 1435 205 Q1372 212 1318 268 Z" />
+          <path d="M1318 268 Q1325 170 1375 160 Q1335 198 1318 268 Z" />
+          <path d="M1318 268 Q1255 175 1205 205 Q1268 208 1318 268 Z" />
+          <path d="M1318 268 Q1235 225 1185 275 Q1255 248 1318 268 Z" />
+        </g>
+      </g>
+    </svg>
+
+    <main class="landing-wrapper">
+      <!-- Logo PG77 SLOT -->
+      <svg class="logo-emblem" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PG77 SLOT">
+        <defs>
+          <linearGradient id="goldFrame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff394" /><stop offset="45%" stop-color="#facc15" /><stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+          <linearGradient id="redRibbon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ef4444" /><stop offset="50%" stop-color="#b91c1c" /><stop offset="100%" stop-color="#7f1d1d" />
+          </linearGradient>
+          <linearGradient id="silverText" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" /><stop offset="52%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#94a3b8" />
+          </linearGradient>
+          <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+        </defs>
+        <g transform="translate(248, 12)">
+          <path d="M12 68 L4 24 L38 44 L64 12 L90 44 L124 24 L116 68 Z" fill="url(#goldFrame)" stroke="#5c2800" stroke-width="4" stroke-linejoin="round" />
+          <circle cx="4" cy="20" r="6" fill="#fef08a" stroke="#5c2800" stroke-width="2.5" />
+          <circle cx="64" cy="8" r="7" fill="#fef08a" stroke="#5c2800" stroke-width="2.5" />
+          <circle cx="124" cy="20" r="6" fill="#fef08a" stroke="#5c2800" stroke-width="2.5" />
+          <circle cx="64" cy="46" r="7" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" />
+        </g>
+        <path d="M88 86 L495 86 Q530 86 525 125 L498 205 Q488 228 455 228 L125 228 Q92 228 82 205 L62 125 Q56 86 88 86 Z"
+              fill="url(#redRibbon)" stroke="url(#goldFrame)" stroke-width="11" stroke-linejoin="round" />
+        <g transform="translate(495, 102)">
+          <rect x="0" y="6" width="66" height="94" rx="14" fill="url(#goldFrame)" stroke="#451a03" stroke-width="4" />
+          <rect x="10" y="16" width="46" height="74" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+          <line x1="10" y1="53" x2="56" y2="53" stroke="#cbd5e1" stroke-width="2" />
+          <text x="33" y="45" text-anchor="middle" font-size="26" font-weight="900" fill="#dc2626">7</text>
+          <circle cx="27" cy="74" r="6" fill="#dc2626" /><circle cx="39" cy="76" r="6" fill="#b91c1c" />
+          <path d="M66 64 L84 64 L84 26" fill="none" stroke="url(#goldFrame)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="84" cy="20" r="13" fill="#ef4444" stroke="#7f1d1d" stroke-width="3.5" />
+        </g>
+        <g fill="url(#goldFrame)" stroke="#78350f" stroke-width="2.5">
+          <ellipse cx="76" cy="122" rx="18" ry="12" transform="rotate(-22 76 122)" />
+          <ellipse cx="64" cy="165" rx="22" ry="14" transform="rotate(15 64 165)" />
+          <ellipse cx="95" cy="208" rx="20" ry="12" transform="rotate(-12 95 208)" />
+          <ellipse cx="478" cy="212" rx="22" ry="13" transform="rotate(14 478 212)" />
+        </g>
+        <text x="285" y="176" text-anchor="middle" font-size="108" font-weight="900" font-style="italic"
+              stroke="#3b1200" stroke-width="14" paint-order="stroke" letter-spacing="-3">
+          <tspan fill="url(#silverText)">PG</tspan><tspan fill="url(#goldText)">77</tspan>
+        </text>
+        <g transform="translate(152, 188)">
+          <path d="M12 4 L256 4 L272 28 L256 52 L12 52 L-4 28 Z" fill="url(#redRibbon)" stroke="url(#goldFrame)" stroke-width="5" />
+          <text x="134" y="40" text-anchor="middle" font-size="38" font-weight="900" font-style="italic"
+                fill="url(#goldText)" stroke="#3b1200" stroke-width="7" paint-order="stroke" letter-spacing="3">SLOT</text>
+        </g>
+      </svg>
+
+      <div class="action-buttons">
+        <button type="button" class="btn-tropical" id="openLoginBtn">MASUK</button>
+        <button type="button" class="btn-tropical" id="openRegisterBtn">DAFTAR</button>
+      </div>
+
+      <div class="cs-footer" id="csHelpBtn" role="button" tabindex="0">
+        <span class="cs-badge"><i class="fa-solid fa-headset"></i></span>
+        <span>HUBUNGI CS JIKA LUPA USER &amp; KATA SANDI</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- Modal MASUK -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">MASUK AKUN</h2>
+        <button type="button" class="btn-close" data-close="loginModal">&times;</button>
+      </div>
+      <div class="error-msg" id="loginError"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Nama Pengguna</label>
+          <input type="text" id="loginUsername" class="auth-input" placeholder="Contoh: Budi Santoso" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Kata Sandi</label>
+          <input type="password" id="loginPassword" class="auth-input" placeholder="Masukkan kata sandi" required />
+        </div>
+        <button type="submit" class="btn-submit">MASUK KE LOBBY</button>
+      </form>
+      <p class="switch-hint">Belum punya akun? <button type="button" id="switchToRegister">Daftar Sekarang</button></p>
+    </div>
   </div>
 
-  <div class="app-shell">
-    <!-- Top Bar -->
+  <!-- Modal DAFTAR -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">DAFTAR AKUN BARU</h2>
+        <button type="button" class="btn-close" data-close="registerModal">&times;</button>
+      </div>
+      <div class="error-msg" id="registerError"></div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="regUsername">Nama Pengguna</label>
+          <input type="text" id="regUsername" class="auth-input" placeholder="Masukkan nama pengguna" minlength="3" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Kata Sandi</label>
+          <input type="password" id="regPassword" class="auth-input" placeholder="Minimal 4 karakter" minlength="4" required />
+        </div>
+        <button type="submit" class="btn-submit">DAFTAR &amp; MASUK</button>
+      </form>
+      <p class="switch-hint">Sudah punya akun? <button type="button" id="switchToLogin">Masuk di sini</button></p>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       VIEW 2: HALAMAN LOBBY UTAMA
+       ======================================================================= -->
+  <section id="lobbyView" class="page-view">
+    <svg class="beach-backdrop" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1976d2" /><stop offset="55%" stop-color="#64c5f6" /><stop offset="100%" stop-color="#d7f3fe" />
+        </linearGradient>
+        <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0284c7" /><stop offset="60%" stop-color="#0ea5e9" /><stop offset="100%" stop-color="#67e8f9" />
+        </linearGradient>
+        <linearGradient id="sand2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#faeccd" /><stop offset="100%" stop-color="#d8af6c" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="510" fill="url(#sky2)" />
+      <path d="M1060 470 Q1240 310 1440 380 L1440 470 Z" fill="#15803d" opacity="0.85" />
+      <rect y="465" width="1440" height="175" fill="url(#sea2)" />
+      <path d="M0 580 Q680 650 1440 620 L1440 810 L0 810 Z" fill="url(#sand2)" />
+      <path d="M0 580 Q680 650 1440 620" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.88" />
+      <g transform="translate(-20, 140)">
+        <polygon points="90,10 -10,95 190,95" fill="#d97706" stroke="#78350f" stroke-width="3" />
+        <rect x="30" y="95" width="12" height="150" fill="#78350f" />
+        <rect x="130" y="95" width="12" height="150" fill="#78350f" />
+      </g>
+      <g fill="#4d9a2a">
+        <path d="M180 120 Q80 60 10 125 Q95 95 180 120 Z" />
+        <path d="M180 120 Q260 55 340 95 Q250 95 180 120 Z" />
+        <path d="M180 120 Q280 115 350 175 Q260 135 180 120 Z" />
+      </g>
+    </svg>
+
+    <!-- TOP BAR -->
     <header class="top-bar">
-      <div class="profile-pill">
-        <div class="avatar-badge"><i class="fa-solid fa-sun"></i></div>
-        <div>
-          <div style="font-size:11px;font-weight:800;">
-            <span class="vip-tag">VIP9</span><span>RMX3501...</span>
+      <div class="top-left-capsules">
+        <div class="profile-capsule">
+          <div class="avatar-circle"><i class="fa-solid fa-user"></i></div>
+          <div class="profile-text">
+            <span class="profile-name" id="displayUserName">Budi Santoso</span>
+            <span class="profile-id">ID: <span id="displayUserId">12345678</span></span>
           </div>
-          <div class="coin-row">
-            <i class="fa-solid fa-coins"></i>
-            <span id="coinBalance">50.000</span>
-            <button class="topup-plus" type="button" id="quickClaimBtn" title="Klaim Koin Simulasi">+</button>
-          </div>
+        </div>
+
+        <div class="balance-capsule">
+          <span class="coin-badge">$</span>
+          <span class="balance-value" id="coinBalance">Rp 1.250.000</span>
+          <button type="button" class="btn-plus-green" id="quickClaimBtn" title="Tambah Koin Virtual">+</button>
         </div>
       </div>
 
-      <div class="ticker-wrap">
-        <i class="fa-solid fa-volume-high" style="color:#4ade80;"></i>
-        <div class="ticker-track" id="tickerText">
-          Budi88 berhasil meraih 1.250.000 Koin Virtual di Gates of Olympus 2500 — Mode Hiburan & Simulasi Koin
-        </div>
-      </div>
-
-      <div class="top-shortcuts">
-        <button class="shortcut-btn" type="button" data-toast="Menu Referral (Simulasi)"><i class="fa-solid fa-user-plus"></i><span>Referral</span></button>
-        <button class="shortcut-btn" type="button" data-toast="Bonus Selamat Datang Koin Virtual"><i class="fa-solid fa-gift"></i><span>Welcome</span></button>
-        <button class="shortcut-btn" type="button" data-toast="Event Karnaval Musim Panas"><i class="fa-solid fa-umbrella-beach"></i><span>Karnaval</span></button>
-        <button class="shortcut-btn" type="button" data-toast="Jadwal Acara Komunitas"><i class="fa-solid fa-trophy"></i><span>Acara</span></button>
-        <button class="shortcut-btn" type="button" data-toast="Pusat Informasi Katalog"><i class="fa-solid fa-bullhorn"></i><span>Event</span></button>
-      </div>
+      <nav class="top-right-icons" aria-label="Menu Atas">
+        <button type="button" class="top-icon-btn" data-toast="Inbox: 1 pesan bonus koin baru">
+          <span class="notif-dot">1</span>
+          <span class="icon-box ic-inbox"><i class="fa-solid fa-envelope"></i></span>
+          <span>Inbox</span>
+        </button>
+        <button type="button" class="top-icon-btn" data-toast="Event Harian Tropis sedang berlangsung">
+          <span class="notif-dot">1</span>
+          <span class="icon-box ic-event"><i class="fa-solid fa-calendar-check"></i></span>
+          <span>Event</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="giftClaimBtn">
+          <span class="icon-box ic-hadiah"><i class="fa-solid fa-gift"></i></span>
+          <span>Hadiah</span>
+        </button>
+        <!-- TOMBOL TRANSAKSI ALL (MENGGANTIKAN SETTING SESUAI PANAH MERAH) -->
+        <button type="button" class="top-icon-btn" id="openTransactionsBtn" title="Lihat Semua Riwayat Transaksi">
+          <span class="icon-box ic-transaksi"><i class="fa-solid fa-receipt"></i></span>
+          <span>Transaksi</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="logoutBtn" title="Keluar Akun">
+          <span class="icon-box ic-keluar"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Keluar</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- Category & Provider Filter Bar -->
-    <nav class="filter-strip" aria-label="Filter Katalog">
-      <div class="cat-tabs" id="catTabs">
-        <button class="cat-btn active" data-cat="populer" type="button"><i class="fa-solid fa-fire"></i> Populer</button>
-        <button class="cat-btn" data-cat="new" type="button">New</button>
-        <button class="cat-btn" data-cat="favorit" type="button"><i class="fa-solid fa-heart"></i> Favorit</button>
-        <button class="cat-btn" data-cat="kasino" type="button">Kasino</button>
-        <button class="cat-btn" data-cat="slots" type="button">Slots</button>
-        <button class="cat-btn" data-cat="domino" type="button">Domino &amp; Poker</button>
-      </div>
-
-      <div class="filter-controls">
-        <select id="providerSelect" class="filter-select" aria-label="Pilih Provider">
-          <option value="all">Semua Provider</option>
-        </select>
-        <input id="searchInput" class="filter-input" type="search" placeholder="Cari judul game..." aria-label="Cari judul game" />
-      </div>
+    <!-- CATEGORY TABS -->
+    <nav class="category-bar" id="catTabs" aria-label="Kategori Game">
+      <button type="button" class="cat-pill active" data-cat="populer"><i class="fa-solid fa-fire"></i> Populer</button>
+      <button type="button" class="cat-pill" data-cat="new"><i class="fa-solid fa-star" style="color:#fde047;"></i> New</button>
+      <button type="button" class="cat-pill" data-cat="favorit"><i class="fa-solid fa-heart" style="color:#f472b6;"></i> Favorit</button>
+      <button type="button" class="cat-pill" data-cat="kasino"><i class="fa-solid fa-clover" style="color:#fde047;"></i> Kasino</button>
+      <button type="button" class="cat-pill" data-cat="slots"><i class="fa-solid fa-7" style="color:#fde047;"></i> Slots</button>
+      <button type="button" class="cat-pill" data-cat="bandar"><i class="fa-solid fa-cards"></i> Bandar &amp; Poker</button>
     </nav>
 
-    <!-- Game Catalog Grid -->
-    <section class="catalog-section" aria-label="Daftar Game">
-      <div class="section-header">
-        <h1 class="section-title" id="sectionTitle">KATALOG POPULER</h1>
-        <span class="section-meta" id="gameCount">0 Game</span>
-      </div>
-      <div class="games-grid" id="gamesGrid"></div>
-    </section>
-  </div>
-
-  <!-- Bottom Dock -->
-  <footer class="bottom-dock">
-    <div class="dock-inner">
-      <div class="dock-actions">
-        <button class="dock-btn btn-gold" type="button" id="addCoinBtn">
-          <i class="fa-solid fa-coins"></i><span>Isi Koin Gratis</span>
-        </button>
-        <button class="dock-btn btn-ghost" type="button" id="resetCoinBtn">
-          <i class="fa-solid fa-rotate-left"></i><span>Reset Koin</span>
-        </button>
-      </div>
-
-      <div class="dock-nav">
-        <button class="dock-link" type="button" data-toast="Layanan Bantuan Aktif"><i class="fa-solid fa-headset"></i><span>Service</span></button>
-        <button class="dock-link" type="button" data-toast="Kotak Pesan Kosong"><i class="fa-solid fa-envelope"></i><span>Pesan</span></button>
-        <button class="dock-link" type="button" data-toast="Info Rebate Koin Virtual"><i class="fa-solid fa-percent"></i><span>Rebate</span></button>
-        <button class="dock-link" type="button" data-toast="Program Referral"><i class="fa-solid fa-users"></i><span>Referral</span></button>
-        <button class="dock-link" type="button" data-toast="Pusat Akun Simulasi"><i class="fa-solid fa-circle-info"></i><span>Pusat</span></button>
+    <!-- MAIN STAGE: KARAKTER KIRI + GRID 5x2 KANAN -->
+    <main class="main-stage">
+      <div class="beach-character">
+        <svg viewBox="0 0 240 360" width="235" height="345" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 245 L185 315 L175 332 L5 262 Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+          <rect x="35" y="280" width="12" height="75" fill="#92400e" />
+          <rect x="145" y="310" width="12" height="45" fill="#92400e" />
+          <path d="M68 88 Q35 165 48 265 Q80 270 105 220 L132 108 Z" fill="#3b1d14" />
+          <path d="M80 140 Q105 135 124 148 L118 215 L74 215 Z" fill="#fed7aa" />
+          <ellipse cx="102" cy="164" rx="24" ry="13" fill="#dc2626" />
+          <path d="M68 212 L134 212 L155 278 L58 278 Z" fill="#dc2626" />
+          <path d="M122 252 Q165 258 176 345 L146 345 Q134 282 100 278 Z" fill="#fed7aa" />
+          <circle cx="98" cy="100" r="30" fill="#ffedd5" />
+          <path d="M68 95 Q78 62 110 65 Q130 70 128 100 Q118 78 98 80 Q78 82 68 95 Z" fill="#3b1d14" />
+          <circle cx="74" cy="76" r="11" fill="#f43f5e" />
+          <circle cx="88" cy="100" r="2.8" fill="#1e293b" />
+          <circle cx="108" cy="100" r="2.8" fill="#1e293b" />
+          <path d="M92 114 Q98 120 104 114" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="142" y="92" width="26" height="40" rx="5" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+          <polygon points="155,75 138,88 172,88" fill="#ec4899" />
+          <circle cx="44" cy="328" r="22" fill="#e11d48" />
+          <circle cx="44" cy="328" r="7" fill="#fde047" />
+        </svg>
       </div>
 
-      <button class="dock-btn btn-gold" type="button" id="quickPlayBtn">
-        <i class="fa-solid fa-play"></i><span>MULAI</span>
-      </button>
-    </div>
-  </footer>
+      <section class="catalog-grid" id="gamesGrid" aria-label="Katalog Permainan"></section>
+    </main>
 
-  <!-- Modal Simulasi Game -->
-  <div class="modal-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalGameTitle">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <h2 id="modalGameTitle" style="font-size:17px;font-weight:900;">Judul Game</h2>
-          <p id="modalGameMeta" style="font-size:12px;color:#93c5fd;"></p>
+    <!-- BOTTOM DOCK -->
+    <footer class="bottom-dock">
+      <div class="dock-blue-pill">
+        <div class="dock-left-group">
+          <button type="button" class="btn-live-chat" data-toast="Live Chat Customer Service aktif 24 jam">
+            <i class="fa-solid fa-comment-dots"></i> Live Chat
+          </button>
+          <button type="button" class="btn-promosi" id="promoBtn">
+            <i class="fa-solid fa-gift"></i> Promosi
+          </button>
         </div>
-        <button class="close-btn" type="button" id="closeModalBtn" aria-label="Tutup">&times;</button>
+
+        <div class="dock-center-nav">
+          <button type="button" class="dock-nav-item active" data-cat-jump="populer">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+          </button>
+          <button type="button" class="dock-nav-item" id="depositBtn">
+            <i class="fa-solid fa-coins"></i>
+            <span>Deposit</span>
+          </button>
+          <button type="button" class="dock-nav-item" id="withdrawBtn">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Withdraw</span>
+          </button>
+          <button type="button" class="dock-nav-item" id="profilBtn">
+            <i class="fa-solid fa-user"></i>
+            <span>Profil</span>
+          </button>
+        </div>
       </div>
-      <div class="sim-box" id="modalSimBody">
-        Siap menjalankan simulasi koin virtual.
+
+      <button type="button" class="btn-mulai-game" id="mulaiGameBtn">
+        <i class="fa-solid fa-play"></i>
+        <span class="mulai-text-stack"><span>MULAI</span><span>GAME</span></span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- =======================================================================
+       MODAL RIWAYAT SEMUA TRANSAKSI (TRANSAKSI ALL)
+       ======================================================================= -->
+  <div class="modal-overlay" id="transactionsModal">
+    <div class="tx-modal-card">
+      <div class="auth-header">
+        <h2 class="auth-title"><i class="fa-solid fa-receipt"></i> RIWAYAT TRANSAKSI (ALL)</h2>
+        <button type="button" class="btn-close" data-close="transactionsModal">&times;</button>
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="dock-btn btn-ghost" type="button" id="favToggleBtn">
-          <i class="fa-regular fa-heart"></i><span>Favorit</span>
+
+      <!-- Ringkasan Saldo & Arus Transaksi -->
+      <div class="tx-summary-row">
+        <div class="tx-stat-box">
+          <div class="tx-stat-label">Saldo Aktif</div>
+          <div class="tx-stat-val" id="txStatBalance" style="color:#fde047;">Rp 1.250.000</div>
+        </div>
+        <div class="tx-stat-box">
+          <div class="tx-stat-label">Total Masuk</div>
+          <div class="tx-stat-val" id="txStatIn" style="color:#4ade80;">+Rp 0</div>
+        </div>
+        <div class="tx-stat-box">
+          <div class="tx-stat-label">Total Keluar</div>
+          <div class="tx-stat-val" id="txStatOut" style="color:#f87171;">-Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Filter Kategori Transaksi -->
+      <div class="tx-filter-tabs" id="txFilterTabs">
+        <button type="button" class="tx-tab active" data-tx-filter="all">Semua (ALL)</button>
+        <button type="button" class="tx-tab" data-tx-filter="deposit">Deposit</button>
+        <button type="button" class="tx-tab" data-tx-filter="withdraw">Withdraw</button>
+        <button type="button" class="tx-tab" data-tx-filter="bonus">Bonus &amp; Hadiah</button>
+        <button type="button" class="tx-tab" data-tx-filter="game">Sesi Game</button>
+      </div>
+
+      <!-- Daftar Riwayat Transaksi -->
+      <div class="tx-list-container" id="txListContainer"></div>
+
+      <!-- Tombol Aksi Bawah -->
+      <div class="tx-footer-actions">
+        <button type="button" class="btn-tx-secondary" id="resetBalanceFromTxBtn">
+          <i class="fa-solid fa-rotate-left"></i> Reset Saldo Rp 1.250.000
         </button>
-        <button onclick="openGame('gatot-kaca')">Main Gatot Kaca 1000</button>
-        <button onclick="openGame('aztec-gems')">Main Aztec Gems</button>
-        <button onclick="openGame('bounty-gold')">Main Bounty Gold</button>
-        <button onclick="openGame('tarzan')">Main Tarzan Mania</button>
+        <button type="button" class="btn-tx-secondary" id="clearTxHistoryBtn" style="border-color:rgba(248,113,113,0.45); color:#fecaca;">
+          <i class="fa-solid fa-trash"></i> Bersihkan Riwayat
+        </button>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toastBox"></div>
 
+  <script src="./balance-sync.js"></script>
   <script>
-    // Katalog slot sesuai struktur referensi
+    // =========================================================================
+    // NAVIGASI SPA (SATU FILE HTML TANPA RELOAD)
+    // =========================================================================
+    const loginView = document.getElementById('loginView');
+    const lobbyView = document.getElementById('lobbyView');
+
+    function showPage(viewName) {
+      if (viewName === 'lobby') {
+        loginView.classList.remove('active-view');
+        lobbyView.classList.add('active-view');
+        syncUserHeader();
+        renderGames();
+      } else {
+        lobbyView.classList.remove('active-view');
+        loginView.classList.add('active-view');
+      }
+    }
+
+    // =========================================================================
+    // SISTEM PENCATATAN & RIWAYAT TRANSAKSI (ALL)
+    // =========================================================================
+    const TX_STORAGE_KEY = 'pg77_all_transactions';
+    let activeTxFilter = 'all';
+
+    function getTransactions() {
+      try {
+        return JSON.parse(localStorage.getItem(TX_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTransactions(list) {
+      localStorage.setItem(TX_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' • ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function recordTransaction({ type, direction, title, amount, note }) {
+      const list = getTransactions();
+      const user = localStorage.getItem('upbet200_active_user') || 'Budi Santoso';
+      const entry = {
+        id: 'TRX-' + Date.now().toString().slice(-6) + Math.floor(10 + Math.random() * 89),
+        user,
+        type,       // 'deposit' | 'withdraw' | 'bonus' | 'game'
+        direction,  // 'in' | 'out' | 'neutral'
+        title,
+        amount: Math.max(0, Number(amount || 0)),
+        note: note || 'Berhasil',
+        timestamp: Date.now()
+      };
+      list.unshift(entry);
+      saveTransactions(list);
+      if (document.getElementById('transactionsModal').classList.contains('active')) {
+        renderTransactions();
+      }
+    }
+
+    function ensureInitialTransactions() {
+      if (getTransactions().length === 0) {
+        saveTransactions([
+          {
+            id: 'TRX-100001',
+            user: localStorage.getItem('upbet200_active_user') || 'Budi Santoso',
+            type: 'deposit',
+            direction: 'in',
+            title: 'Saldo Awal Akun Baru',
+            amount: 1250000,
+            note: 'Berhasil',
+            timestamp: Date.now() - 3600000
+          }
+        ]);
+      }
+    }
+
+    function renderTransactions() {
+      const listContainer = document.getElementById('txListContainer');
+      const allTx = getTransactions();
+
+      let totalIn = 0;
+      let totalOut = 0;
+      allTx.forEach(t => {
+        if (t.direction === 'in') totalIn += t.amount;
+        if (t.direction === 'out') totalOut += t.amount;
+      });
+
+      document.getElementById('txStatBalance').textContent = formatRupiah(getBalance());
+      document.getElementById('txStatIn').textContent = '+' + formatRupiah(totalIn);
+      document.getElementById('txStatOut').textContent = '-' + formatRupiah(totalOut);
+
+      const filtered = activeTxFilter === 'all'
+        ? allTx
+        : allTx.filter(t => t.type === activeTxFilter);
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div style="text-align:center; padding:34px 12px; color:#94a3b8; font-size:13px;">
+            <i class="fa-solid fa-folder-open" style="font-size:26px; margin-bottom:8px; display:block; color:#64748b;"></i>
+            Belum ada riwayat transaksi pada kategori ini.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(tx => {
+        const iconClass = tx.direction === 'in'
+          ? 'tx-icon-in'
+          : tx.direction === 'out'
+            ? 'tx-icon-out'
+            : 'tx-icon-game';
+        const iconGlyph = tx.type === 'deposit'
+          ? 'fa-arrow-down'
+          : tx.type === 'withdraw'
+            ? 'fa-arrow-up'
+            : tx.type === 'bonus'
+              ? 'fa-gift'
+              : 'fa-gamepad';
+        const amountClass = tx.direction === 'in'
+          ? 'plus'
+          : tx.direction === 'out'
+            ? 'minus'
+            : 'neutral';
+        const amountPrefix = tx.direction === 'in' ? '+' : tx.direction === 'out' ? '-' : '';
+        const amountDisplay = tx.amount > 0 ? `${amountPrefix}${formatRupiah(tx.amount)}` : 'Masuk Game';
+
+        return `
+          <div class="tx-item">
+            <div class="tx-item-left">
+              <div class="tx-type-icon ${iconClass}">
+                <i class="fa-solid ${iconGlyph}"></i>
+              </div>
+              <div class="tx-info">
+                <div class="tx-title">${tx.title}</div>
+                <div class="tx-meta">${tx.id} • ${formatDateTime(tx.timestamp)}</div>
+              </div>
+            </div>
+            <div class="tx-item-right">
+              <div class="tx-amount ${amountClass}">${amountDisplay}</div>
+              <span class="tx-status-badge">${tx.note}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // LOGIKA MASUK & DAFTAR
+    // =========================================================================
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+    const transactionsModal = document.getElementById('transactionsModal');
+
+    document.getElementById('openLoginBtn').addEventListener('click', () => {
+      document.getElementById('loginError').style.display = 'none';
+      loginModal.classList.add('active');
+    });
+
+    document.getElementById('openRegisterBtn').addEventListener('click', () => {
+      document.getElementById('registerError').style.display = 'none';
+      registerModal.classList.add('active');
+    });
+
+    document.getElementById('switchToRegister').addEventListener('click', () => {
+      loginModal.classList.remove('active');
+      registerModal.classList.add('active');
+    });
+
+    document.getElementById('switchToLogin').addEventListener('click', () => {
+      registerModal.classList.remove('active');
+      loginModal.classList.add('active');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-close');
+        document.getElementById(targetId).classList.remove('active');
+      });
+    });
+
+    [loginModal, registerModal, transactionsModal].forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
+    });
+
+    document.getElementById('csHelpBtn').addEventListener('click', () => {
+      alert('Silakan hubungi CS melalui Admin Panel (admin.html) untuk reset akun atau kata sandi.');
+    });
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('upbet200_users') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function startSession(username, userData) {
+      localStorage.setItem('upbet200_active_user', username);
+      localStorage.setItem('upbet200_active_id', userData.id || '12345678');
+      setBalance(userData.balance);
+      loginModal.classList.remove('active');
+      registerModal.classList.remove('active');
+      showPage('lobby');
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const users = getUsers();
+
+      if (users[username]) {
+        const err = document.getElementById('registerError');
+        err.textContent = 'Nama pengguna sudah terdaftar.';
+        err.style.display = 'block';
+        return;
+      }
+
+      const userId = String(Math.floor(10000000 + Math.random() * 90000000));
+      users[username] = { username, password, id: userId, balance: 1250000 };
+      localStorage.setItem('upbet200_users', JSON.stringify(users));
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: `Pendaftaran Akun (${username})`,
+        amount: 1250000,
+        note: 'Saldo Awal'
+      });
+      startSession(username, users[username]);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const users = getUsers();
+
+      if (!users[username]) {
+        const defaultBal = getBalance();
+        users[username] = { username, password, id: '12345678', balance: defaultBal };
+        localStorage.setItem('upbet200_users', JSON.stringify(users));
+        startSession(username, users[username]);
+        return;
+      }
+
+      if (users[username].password && users[username].password !== password) {
+        const err = document.getElementById('loginError');
+        err.textContent = 'Kata sandi salah!';
+        err.style.display = 'block';
+        return;
+      }
+
+      startSession(username, users[username]);
+    });
+
+    // =========================================================================
+    // LOGIKA KATALOG GAME & SALDO LOBBY
+    // =========================================================================
     const catalogData = {
       slot: [
-        { name: 'PG Soft', icon: 'fa-gamepad', games: [
+        { name: 'PG Soft', games: [
           { id: 3, title: 'Mahjong Ways 2', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/Mahjong%20Ways%204_KmsXSVhwU.png?updatedAt=1795354509900', url: 'mahjong-ways-2.html' },
           { id: 104, title: 'Wild Bounty Showdown', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/wild-bounty-showdown(1).webp?updatedAt=1794978067793', url: 'wild-bounty-showdownh.html' },
           { id: 105, title: 'Lucky Neko', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/lucky-neko(1).webp?updatedAt=1794978065491', url: 'Lucky-Neko.html' }
         ]},
-        { name: 'Pragmatic Play', icon: 'fa-dice', games: [
-          { id: 2, title: 'Gates Of Olympus 2500', badge: 'NEW', tag: 'new', img: 'https://ik.imagekit.io/gjytmmsqq/gates-of-zeus-2500.png?updatedAt=1794641945114', url: 'gates-of-Olympus-2500.html' },
+        { name: 'Pragmatic Play', games: [
+          { id: 2, title: 'Gates Of Olympus 2500', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/gates-of-zeus-2500.png?updatedAt=1794641945114', url: 'gates-of-Olympus-2500.html' },
           { id: 106, title: 'Aztec Gems', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/Aztec-Gems(1)_euGeFHrMq.webp', url: 'Aztec-Gems.html' },
           { id: 107, title: 'Mahjong Wins 3 Black Scatter', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/mahjong-wins-3_f8BouQj9PM.webp?updatedAt=1795414977665', url: 'Mahjong-Wins-3-Black-Scatter.html' },
           { id: 5, title: 'Gates Of Gatot Kaca 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/vs20gatotx.jpg_v=611241030?updatedAt=1796363249400', url: 'gates-of-gatot-kaca-1000.html' },
-          { id: 202, title: 'Sweet Bonanza 1000', badge: 'HOT', tag: 'hot', img: 'https://ik.imagekit.io/gjytmmsqq/sweet-bonanza-1000(1)_JMq56K99NQ.webp?updatedAt=1795414977064' },
-          { id: 203, title: 'Starlight Princess 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/vs20gatotx.jpg_v=611241030?updatedAt=1796363249400', url: 'gates-of-gatot-kaca-1000.html' },
+          { id: 202, title: 'Sweet Bonanza 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/sweet-bonanza-1000(1)_JMq56K99NQ.webp?updatedAt=1795414977064', url: 'sweet-bonanza-1000.html' },
+          { id: 203, title: 'Starlight Princess 1000', badge: 'TOP', tag: 'top', img: 'https://ik.imagekit.io/gjytmmsqq/starlight-princess-1000.webp', url: 'starlight-princess-1000.html' }
         ]},
-        { name: '5STAR', icon: 'fa-dice', games: [
-         { id: 5, title: 'TarZan Games', badge: 'NEW', tag: 'new', img: 'https://ik.imagekit.io/gjytmmsqq/vs20gatotx.jpg_v=611241030?updatedAt=1796363249400', url: 'gates-of-gatot-kaca-1000.html' },
+        { name: '5STAR', games: [
+          { id: 501, title: 'Tarzan Games', badge: 'NEW', tag: 'new', img: 'https://ik.imagekit.io/gjytmmsqq/vs20gatotx.jpg_v=611241030?updatedAt=1796363249400', url: 'tarzan-mania.html' }
         ]}
       ]
     };
 
-    const state = {
-      coins: 50000,
-      category: 'populer',
-      provider: 'all',
-      query: '',
-      favorites: new Set([3, 2]),
-      activeGame: null
-    };
+    const allGames = catalogData.slot.flatMap(p => p.games.map(g => ({ ...g, provider: p.name })));
+    let activeCategory = 'populer';
+    let selectedGame = allGames[0];
+    const favorites = new Set([3, 2, 202]);
 
     const gamesGrid = document.getElementById('gamesGrid');
-    const gameCount = document.getElementById('gameCount');
-    const sectionTitle = document.getElementById('sectionTitle');
-    const providerSelect = document.getElementById('providerSelect');
-    const searchInput = document.getElementById('searchInput');
-    const coinBalance = document.getElementById('coinBalance');
-    const gameModal = document.getElementById('gameModal');
+    const coinBalanceEl = document.getElementById('coinBalance');
     const toastBox = document.getElementById('toastBox');
 
-    function showToast(msg) {
-      toastBox.textContent = msg;
-      toastBox.classList.add('show');
+    function showToast(text) {
+      toastBox.textContent = text;
+      toastBox.style.display = 'block';
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastBox.classList.remove('show'), 2200);
+      showToast._t = setTimeout(() => { toastBox.style.display = 'none'; }, 2400);
     }
 
-    function updateCoins(newVal) {
-      state.coins = Math.max(0, newVal);
-      coinBalance.textContent = state.coins.toLocaleString('id-ID');
+    function formatRupiah(num) {
+      return 'Rp ' + Math.max(0, Number(num || 0)).toLocaleString('id-ID');
     }
 
-    function flattenSlotGames() {
-      const list = [];
-      for (const prov of catalogData.slot) {
-        for (const g of prov.games) {
-          list.push({
-            ...g,
-            provider: prov.name,
-            providerIcon: prov.icon
-          });
-        }
+    function getBalance() {
+      if (window.GameSync && typeof window.GameSync.getBalance === 'function') {
+        return window.GameSync.getBalance();
       }
-      return list;
+      const raw = localStorage.getItem('virtual_coin_balance');
+      return raw !== null ? parseInt(raw, 10) : 1250000;
     }
 
-    function populateProviders() {
-      const names = [...new Set(catalogData.slot.map(p => p.name))];
-      for (const name of names) {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        providerSelect.appendChild(opt);
+    function setBalance(amount) {
+      const safeVal = Math.max(0, parseInt(amount, 10) || 0);
+      localStorage.setItem('virtual_coin_balance', String(safeVal));
+      if (window.GameSync && typeof window.GameSync.setExactBalance === 'function') {
+        window.GameSync.setExactBalance(safeVal);
       }
+      coinBalanceEl.textContent = formatRupiah(safeVal);
     }
 
-    function getFilteredGames() {
-      const all = flattenSlotGames();
-      return all.filter(item => {
-        const matchProvider = state.provider === 'all' || item.provider === state.provider;
-        const matchQuery = !state.query || item.title.toLowerCase().includes(state.query.toLowerCase());
-
-        let matchCat = true;
-        if (state.category === 'new') matchCat = item.tag === 'new';
-        else if (state.category === 'favorit') matchCat = state.favorites.has(item.id);
-        else if (state.category === 'populer') matchCat = item.tag === 'hot' || item.tag === 'top' || item.tag === 'new';
-        else if (state.category === 'domino') matchCat = item.title.toLowerCase().includes('mahjong');
-        else if (state.category === 'kasino') matchCat = item.provider === 'Pragmatic Play';
-        else if (state.category === 'slots') matchCat = true;
-
-        return matchProvider && matchQuery && matchCat;
-      });
+    function syncUserHeader() {
+      const userName = localStorage.getItem('upbet200_active_user') || 'Budi Santoso';
+      const userId = localStorage.getItem('upbet200_active_id') || '12345678';
+      document.getElementById('displayUserName').textContent = userName;
+      document.getElementById('displayUserId').textContent = userId;
+      coinBalanceEl.textContent = formatRupiah(getBalance());
     }
 
     function renderGames() {
-      const items = getFilteredGames();
+      const filtered = allGames.filter(g => {
+        if (activeCategory === 'populer' || activeCategory === 'slots') return true;
+        if (activeCategory === 'new') return g.tag === 'new';
+        if (activeCategory === 'favorit') return favorites.has(g.id);
+        if (activeCategory === 'kasino') return g.provider === 'Pragmatic Play';
+        if (activeCategory === 'bandar') return g.title.toLowerCase().includes('mahjong');
+        return true;
+      });
+
       gamesGrid.innerHTML = '';
-      gameCount.textContent = `${items.length} Game`;
+      filtered.forEach(game => {
+        const card = document.createElement('div');
+        card.className = `game-card ${selectedGame && selectedGame.id === game.id ? 'selected' : ''}`;
+        card.innerHTML = `
+          ${game.badge ? `<span class="card-ribbon-top">${game.badge}</span>` : ''}
+          <img src="${game.img}" alt="${game.title}" loading="lazy" />
+          <div class="card-caption-overlay">
+            <div class="card-game-title">${game.title}</div>
+            <div class="card-game-prov">${game.provider}</div>
+          </div>
+        `;
 
-      const labels = {
-        populer: 'KATALOG POPULER',
-        new: 'GAME TERBARU',
-        favorit: 'KOLEKSI FAVORIT',
-        kasino: 'PILIHAN MEJA & TEMA',
-        slots: 'SEMUA KATALOG SLOT',
-        domino: 'KOLEKSI UBIN & KARTU'
-      };
-      sectionTitle.textContent = labels[state.category] || 'KATALOG GAME';
+        card.addEventListener('click', () => {
+          selectedGame = game;
+          renderGames();
+        });
 
-      if (!items.length) {
-        gamesGrid.innerHTML = `<div style="grid-column:1/-1;background:rgba(15,23,42,0.85);padding:24px;border-radius:14px;text-align:center;font-size:13px;">Tidak ada game yang cocok dengan filter.</div>`;
-        return;
-      }
+        card.addEventListener('dblclick', () => {
+          launchGame(game);
+        });
 
-      const frag = document.createDocumentFragment();
-      for (const item of items) {
-        const card = document.createElement('article');
-        card.className = 'game-card';
-
-        if (item.badge) {
-          const badge = document.createElement('span');
-          badge.className = 'badge-pill';
-          badge.textContent = item.badge;
-          card.appendChild(badge);
-        }
-
-        const thumb = document.createElement('div');
-        thumb.className = 'thumb-box';
-
-        const fallback = document.createElement('div');
-        fallback.className = 'fallback-art';
-        const iconEl = document.createElement('i');
-        iconEl.className = `fa-solid ${item.icon || item.providerIcon || 'fa-gamepad'}`;
-        const labelEl = document.createElement('span');
-        labelEl.textContent = item.title;
-        fallback.append(iconEl, labelEl);
-
-        if (item.img) {
-          const img = document.createElement('img');
-          img.src = item.img;
-          img.alt = item.title;
-          img.loading = 'lazy';
-          img.addEventListener('error', () => {
-            img.remove();
-            thumb.appendChild(fallback);
-          });
-          thumb.appendChild(img);
-        } else {
-          thumb.appendChild(fallback);
-        }
-
-        const footer = document.createElement('div');
-        footer.className = 'card-footer';
-
-        const titleEl = document.createElement('div');
-        titleEl.className = 'game-title';
-        titleEl.textContent = item.title;
-
-        const provEl = document.createElement('div');
-        provEl.className = 'game-provider';
-        provEl.textContent = item.provider;
-
-        footer.append(titleEl, provEl);
-        card.append(thumb, footer);
-        card.addEventListener('click', () => openGameModal(item));
-        frag.appendChild(card);
-      }
-
-      gamesGrid.appendChild(frag);
-    }
-
-    function openGameModal(item) {
-      state.activeGame = item;
-      document.getElementById('modalGameTitle').textContent = item.title;
-      document.getElementById('modalGameMeta').textContent = `${item.provider} • ID #${item.id}`;
-      document.getElementById('modalSimBody').textContent =
-        `Mode simulasi koin virtual siap untuk "${item.title}". Tekan "Simulasi Putar" untuk menguji pengurangan dan perolehan koin virtual.`;
-      updateFavButton();
-      gameModal.classList.add('open');
-    }
-
-    function updateFavButton() {
-      const btn = document.getElementById('favToggleBtn');
-      const isFav = state.activeGame && state.favorites.has(state.activeGame.id);
-      btn.innerHTML = `<i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i><span>${isFav ? 'Difavoritkan' : 'Favorit'}</span>`;
-    }
-
-    document.getElementById('closeModalBtn').addEventListener('click', () => {
-      gameModal.classList.remove('open');
-    });
-
-    gameModal.addEventListener('click', (e) => {
-      if (e.target === gameModal) gameModal.classList.remove('open');
-    });
-
-    document.getElementById('favToggleBtn').addEventListener('click', () => {
-      if (!state.activeGame) return;
-      const id = state.activeGame.id;
-      if (state.favorites.has(id)) state.favorites.delete(id);
-      else state.favorites.add(id);
-      updateFavButton();
-      renderGames();
-    });
-
-    const spinSimBtn = document.getElementById('spinSimBtn');
-    if (spinSimBtn) {
-      spinSimBtn.addEventListener('click', () => {
-        if (!state.activeGame) return;
-        const cost = 500;
-        if (state.coins < cost) {
-          showToast('Koin virtual kurang! Klik "Isi Koin Gratis".');
-          return;
-        }
-        const multipliers = [0, 0.5, 1, 1.5, 2, 3, 5];
-        const mult = multipliers[Math.floor(Math.random() * multipliers.length)];
-        const reward = Math.round(cost * mult);
-        const nextCoins = window.GameSync
-          ? window.GameSync.updateBalance(reward - cost, state.activeGame.title, { game: state.activeGame.title, bet: cost })
-          : state.coins - cost + reward;
-        updateCoins(nextCoins);
-        document.getElementById('modalSimBody').textContent =
-          `Hasil simulasi ${state.activeGame.title}: pengali ${mult}x → +${reward.toLocaleString('id-ID')} Koin Virtual (saldo: ${state.coins.toLocaleString('id-ID')} Koin).`;
+        gamesGrid.appendChild(card);
       });
     }
 
+    function launchGame(game) {
+      if (!game) return;
+      recordTransaction({
+        type: 'game',
+        direction: 'neutral',
+        title: `Bermain ${game.title} (${game.provider})`,
+        amount: getBalance(),
+        note: 'Saldo Sesi'
+      });
+      if (game.url) {
+        window.location.href = game.url;
+      } else {
+        showToast(`Membuka simulasi ${game.title}...`);
+      }
+    }
+
     document.getElementById('catTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.cat-btn');
-      if (!btn) return;
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.category = btn.dataset.cat;
+      const pill = e.target.closest('.cat-pill');
+      if (!pill) return;
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeCategory = pill.dataset.cat;
       renderGames();
     });
 
-    providerSelect.addEventListener('change', (e) => {
-      state.provider = e.target.value;
-      renderGames();
-    });
-
-    searchInput.addEventListener('input', (e) => {
-      state.query = e.target.value.trim();
-      renderGames();
-    });
-
-    document.getElementById('addCoinBtn').addEventListener('click', () => {
-      const next = window.GameSync
-        ? window.GameSync.updateBalance(10000, 'Isi Koin Gratis (Lobby)', { game: 'Lobby' })
-        : state.coins + 10000;
-      updateCoins(next);
-      showToast('+10.000 Koin Virtual ditambahkan');
+    document.getElementById('mulaiGameBtn').addEventListener('click', () => {
+      launchGame(selectedGame);
     });
 
     document.getElementById('quickClaimBtn').addEventListener('click', () => {
-      const next = window.GameSync
-        ? window.GameSync.updateBalance(5000, 'Klaim Koin (Lobby)', { game: 'Lobby' })
-        : state.coins + 5000;
-      updateCoins(next);
-      showToast('+5.000 Koin Virtual diklaim');
+      const add = 250000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: 'Top Up Cepat Koin Virtual (+)',
+        amount: add,
+        note: 'Berhasil'
+      });
+      showToast('+Rp 250.000 Koin Virtual ditambahkan!');
     });
 
-    document.getElementById('resetCoinBtn').addEventListener('click', () => {
-      const next = window.GameSync
-        ? window.GameSync.setExactBalance(50000)
-        : 50000;
-      updateCoins(next);
-      showToast('Koin Virtual direset ke 50.000');
+    document.getElementById('giftClaimBtn').addEventListener('click', () => {
+      const add = 100000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'bonus',
+        direction: 'in',
+        title: 'Klaim Hadiah Harian',
+        amount: add,
+        note: 'Diklaim'
+      });
+      showToast('Hadiah Harian +Rp 100.000 diklaim!');
     });
 
-    document.getElementById('quickPlayBtn').addEventListener('click', () => {
-      const list = getFilteredGames();
-      if (list.length) openGameModal(list[0]);
-      else showToast('Tidak ada game pada filter saat ini');
+    document.getElementById('promoBtn').addEventListener('click', () => {
+      const add = 500000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'bonus',
+        direction: 'in',
+        title: 'Klaim Bonus Promosi Spesial',
+        amount: add,
+        note: 'Diklaim'
+      });
+      showToast('Bonus Promosi +Rp 500.000 diklaim!');
+    });
+
+    document.getElementById('depositBtn').addEventListener('click', () => {
+      const add = 1000000;
+      setBalance(getBalance() + add);
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: 'Deposit Koin Virtual',
+        amount: add,
+        note: 'Sukses'
+      });
+      showToast('Simulasi Deposit +Rp 1.000.000 berhasil!');
+    });
+
+    document.getElementById('withdrawBtn').addEventListener('click', () => {
+      const current = getBalance();
+      const wdAmount = 250000;
+      if (current < wdAmount) {
+        showToast('Saldo tidak mencukupi untuk simulasi withdraw Rp 250.000');
+        return;
+      }
+      setBalance(current - wdAmount);
+      recordTransaction({
+        type: 'withdraw',
+        direction: 'out',
+        title: 'Withdraw Koin Virtual',
+        amount: wdAmount,
+        note: 'Sukses'
+      });
+      showToast('Simulasi Withdraw -Rp 250.000 berhasil dicatat!');
+    });
+
+    document.getElementById('profilBtn').addEventListener('click', () => {
+      const u = localStorage.getItem('upbet200_active_user') || 'Budi Santoso';
+      const id = localStorage.getItem('upbet200_active_id') || '12345678';
+      showToast(`Profil: ${u} | ID: ${id}`);
+    });
+
+    // Event Modal Riwayat Transaksi ALL (Pengganti tombol Setting)
+    document.getElementById('openTransactionsBtn').addEventListener('click', () => {
+      renderTransactions();
+      transactionsModal.classList.add('active');
+    });
+
+    document.getElementById('txFilterTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tx-tab');
+      if (!tab) return;
+      document.querySelectorAll('.tx-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTxFilter = tab.dataset.txFilter;
+      renderTransactions();
+    });
+
+    document.getElementById('resetBalanceFromTxBtn').addEventListener('click', () => {
+      setBalance(1250000);
+      recordTransaction({
+        type: 'deposit',
+        direction: 'in',
+        title: 'Reset Saldo Virtual Default',
+        amount: 1250000,
+        note: 'Reset'
+      });
+      showToast('Saldo direset ke Rp 1.250.000');
+    });
+
+    document.getElementById('clearTxHistoryBtn').addEventListener('click', () => {
+      if (confirm('Hapus semua riwayat transaksi dari penyimpanan lokal?')) {
+        saveTransactions([]);
+        renderTransactions();
+        showToast('Riwayat transaksi berhasil dibersihkan');
+      }
+    });
+
+    // Tombol Keluar langsung beralih ke tampilan Masuk & Daftar dalam file yang sama
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm('Keluar dari akun dan kembali ke halaman Masuk & Daftar?')) {
+        localStorage.removeItem('upbet200_active_user');
+        showPage('login');
+      }
     });
 
     document.querySelectorAll('[data-toast]').forEach(el => {
       el.addEventListener('click', () => showToast(el.dataset.toast));
     });
 
-    populateProviders();
-    renderGames();
-    // Inisialisasi saldo awal jika belum ada di browser
-if (!localStorage.getItem('virtual_coin_balance')) {
-  localStorage.setItem('virtual_coin_balance', '1000000'); // Saldo default 1.000.000
-}
-
-// Fungsi untuk menampilkan saldo ke layar (sesuaikan ID elemen HTML Anda)
-function updateLobbyBalanceUI() {
-  const currentBalance = parseInt(localStorage.getItem('virtual_coin_balance') || '0', 10);
-  const balanceElement = document.getElementById('lobby-balance'); // Ganti dengan ID elemen saldo di index.html Anda
-  if (balanceElement) {
-    balanceElement.innerText = currentBalance.toLocaleString('id-ID');
-  }
-}
-
-// Jalankan saat halaman pertama kali dibuka
-updateLobbyBalanceUI();
-
-// MENDENGARKAN PERUBAHAN REAL-TIME DARI TAB LAIN (Admin atau Game)
-window.addEventListener('storage', function(event) {
-  if (event.key === 'virtual_coin_balance') {
-    updateLobbyBalanceUI();
-  }
-});
-  </script>
-  <!-- Letakkan sebelum tag </body> di index.html -->
-<script src="./balance-sync.js"></script>
-<script>
-    // Sinkronisasi saldo live real-time ke tampilan #coinBalance di Lobby
-    function renderLobbyBalance() {
-        if (!window.GameSync) return;
-        const bal = GameSync.getBalance();
-        if (typeof updateCoins === 'function') {
-            updateCoins(bal);
-        } else {
-            const elSaldo = document.getElementById('coinBalance');
-            if (elSaldo) elSaldo.innerText = bal.toLocaleString('id-ID');
-        }
-    }
-
-    // Jalankan saat halaman dimuat & saat ada perubahan saldo dari Game atau Admin Panel
-    window.addEventListener('DOMContentLoaded', renderLobbyBalance);
-    window.addEventListener('balanceUpdated', renderLobbyBalance);
-    window.addEventListener('storage', function (e) {
-        if (!e.key || e.key === 'upbet200_users' || e.key === 'upbet200_active_user') {
-            renderLobbyBalance();
-        }
-    });
+    // Sinkronisasi Real-Time antar Tab dengan balance-sync.js
+    window.addEventListener('balanceUpdated', syncUserHeader);
+    window.addEventListener('storage', syncUserHeader);
     if ('BroadcastChannel' in window) {
-        const lobbySyncCh = new BroadcastChannel('upbet200_live_sync');
-        lobbySyncCh.onmessage = renderLobbyBalance;
+      const ch = new BroadcastChannel('upbet200_live_sync');
+      ch.onmessage = syncUserHeader;
     }
-    renderLobbyBalance();
 
-    // Fungsi navigasi membuka game
-    function openGame(folderName) {
-        if (folderName === 'gatot-kaca' || folderName === 'Gates of Gatot Kaca 1000') {
-            window.location.href = './Gates%20of%20Gatot%20Kaca%201000/dist/index.html';
-            return;
-        }
-        window.location.href = `./${folderName}/index.html`;
+    // Inisialisasi sesi awal saat file dibuka
+    if (localStorage.getItem('virtual_coin_balance') === null) {
+      setBalance(1250000);
     }
-</script>
+    ensureInitialTransactions();
+
+    if (localStorage.getItem('upbet200_active_user')) {
+      showPage('lobby');
+    } else {
+      showPage('login');
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./supabase-client.js"></script>
+  </body>
+</html>
 </body>
 </html>
