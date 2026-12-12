@@ -1809,5 +1809,245 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./supabase-client.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const USERS_KEY = 'upbet200_users';
+    const ACTIVE_USER_KEY = 'upbet200_active_user';
+    const BALANCE_KEY = 'virtual_coin_balance';
+    const TX_KEY = 'upbet200_transactions';
+    const ADMIN_SYNC_CHANNEL = ('BroadcastChannel' in window)
+      ? new BroadcastChannel('upbet200_live_sync')
+      : null;
+
+    function readUsersSafe() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeUsersSafe(list) {
+      try {
+        localStorage.setItem(USERS_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function readBalanceSafe() {
+      if (window.GameSync && typeof window.GameSync.getBalance === 'function') {
+        const b = Number(window.GameSync.getBalance());
+        if (Number.isFinite(b) && b >= 0) return Math.floor(b);
+      }
+      const raw = Number(localStorage.getItem(BALANCE_KEY));
+      return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 1250000;
+    }
+
+    function getActiveUsernameSafe() {
+      const raw = localStorage.getItem(ACTIVE_USER_KEY);
+      if (!raw) return '';
+      const trimmed = String(raw).trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('{') || trimmed.startsWith('"')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (typeof parsed === 'string') return parsed.trim();
+          if (parsed && typeof parsed === 'object') {
+            return String(parsed.username || parsed.user || parsed.name || '').trim();
+          }
+        } catch (_) {}
+      }
+      return trimmed.replace(/^"+|"+$/g, '');
+    }
+
+    function upsertLocalUser(username, opts = {}) {
+      const cleanName = String(username || '').trim();
+      if (!cleanName || cleanName.toLowerCase() === 'player') return null;
+
+      const users = readUsersSafe();
+      const idx = users.findIndex(
+        u => String(u.username || '').toLowerCase() === cleanName.toLowerCase()
+      );
+      const nowLabel = new Date().toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const currentBal = typeof opts.balance === 'number' && Number.isFinite(opts.balance)
+        ? Math.max(0, Math.floor(opts.balance))
+        : readBalanceSafe();
+
+      if (idx === -1) {
+        const newUser = {
+          username: cleanName,
+          password: opts.password || '123456',
+          fullName: String(opts.fullName || cleanName).toUpperCase(),
+          phone: String(opts.phone || ''),
+          ip: opts.ip || '114.122.100.146',
+          lastActivity: nowLabel,
+          paymentAccount: opts.paymentAccount || `DANA - ${opts.phone || '-'} - ${String(opts.fullName || cleanName).toUpperCase()}`,
+          status: 'Active',
+          balance: currentBal,
+          winrateMode: 'normal',
+          winratePct: 96
+        };
+        users.push(newUser);
+        writeUsersSafe(users);
+        return newUser;
+      }
+
+      const existing = users[idx];
+      const updated = {
+        ...existing,
+        password: opts.password || existing.password || '123456',
+        fullName: opts.fullName ? String(opts.fullName).toUpperCase() : (existing.fullName || cleanName.toUpperCase()),
+        phone: opts.phone ?? existing.phone ?? '',
+        lastActivity: nowLabel,
+        paymentAccount: opts.paymentAccount || existing.paymentAccount || `DANA - ${existing.phone || '-'} - ${(existing.fullName || cleanName).toUpperCase()}`,
+        balance: typeof opts.balance === 'number' && Number.isFinite(opts.balance)
+          ? Math.max(0, Math.floor(opts.balance))
+          : Number(existing.balance ?? currentBal)
+      };
+      users[idx] = updated;
+      writeUsersSafe(users);
+      return updated;
+    }
+
+    async function pushUserToSupabase(userObj) {
+      const sb = window.UpbetSupabase;
+      if (!sb || !sb.isConfigured() || !userObj || !userObj.username) return;
+
+      const cleanName = String(userObj.username).trim();
+      const bal = Math.max(0, Math.floor(Number(userObj.balance || 0)));
+
+      try {
+        await sb.sbRpc('register_member_rpc', {
+          p_username: cleanName,
+          p_password_plain: userObj.password || '123456',
+          p_full_name: userObj.fullName || cleanName.toUpperCase(),
+          p_phone: userObj.phone || '',
+          p_payment_account: userObj.paymentAccount || '',
+          p_balance: bal
+        });
+
+        await sb.sbUpdate(
+          'profiles',
+          `username=eq.${encodeURIComponent(cleanName)}`,
+          {
+            balance: bal,
+            last_activity: userObj.lastActivity || new Date().toLocaleString('id-ID'),
+            full_name: userObj.fullName || cleanName.toUpperCase(),
+            payment_account: userObj.paymentAccount || ''
+          }
+        );
+      } catch (err) {
+        console.warn('Sinkronisasi user lobby ke Supabase gagal:', err);
+      }
+    }
+
+    function broadcastPlayerEvent(type, detail = {}) {
+      if (!ADMIN_SYNC_CHANNEL) return;
+      try {
+        ADMIN_SYNC_CHANNEL.postMessage({
+          source: 'player',
+          type,
+          detail,
+          timestamp: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    function syncActiveUserNow(extraOpts = {}) {
+      const activeUser = extraOpts.username || getActiveUsernameSafe();
+      if (!activeUser) return;
+      const saved = upsertLocalUser(activeUser, extraOpts);
+      if (saved) {
+        pushUserToSupabase(saved);
+        broadcastPlayerEvent('player_synced', { username: saved.username, balance: saved.balance });
+      }
+    }
+
+    // Bungkus startSession bila fungsi tersebut ada di index.html
+    if (typeof window.startSession === 'function') {
+      const origStartSession = window.startSession;
+      window.startSession = function (username, userData) {
+        const res = origStartSession.apply(this, arguments);
+        const resolvedName = username || (typeof userData === 'string' ? userData : userData?.username) || getActiveUsernameSafe();
+        const extra = (userData && typeof userData === 'object') ? userData : {};
+        syncActiveUserNow({
+          username: resolvedName,
+          password: extra.password,
+          fullName: extra.fullName || extra.full_name,
+          phone: extra.phone,
+          paymentAccount: extra.paymentAccount || extra.payment_account,
+          balance: typeof extra.balance === 'number' ? extra.balance : readBalanceSafe()
+        });
+        return res;
+      };
+    }
+
+    // Bungkus recordTransaction bila fungsi tersebut ada di index.html
+    if (typeof window.recordTransaction === 'function') {
+      const origRecordTransaction = window.recordTransaction;
+      window.recordTransaction = function (txData) {
+        const res = origRecordTransaction.apply(this, arguments);
+        const sb = window.UpbetSupabase;
+        const activeUser = getActiveUsernameSafe() || 'Player';
+        const amt = Math.max(0, Number(txData?.amount || 0));
+        const rawType = String(txData?.type || '').toLowerCase();
+        const txType = rawType.includes('withdraw') || rawType === 'wd' ? 'Withdraw' : 'Deposit';
+
+        if (amt > 0 && sb && sb.isConfigured()) {
+          sb.sbRpc('create_transaction_rpc', {
+            p_username: activeUser,
+            p_tx_type: txType,
+            p_amount: amt,
+            p_method: txData?.title || txData?.method || txType
+          })
+            .then(() => {
+              broadcastPlayerEvent(txType === 'Withdraw' ? 'new_withdraw' : 'new_deposit', {
+                username: activeUser,
+                amount: amt
+              });
+            })
+            .catch(() => {});
+        }
+        return res;
+      };
+    }
+
+    // Pantau perubahan saldo & sesi aktif secara otomatis
+    let lastObservedBalance = readBalanceSafe();
+    let lastObservedUser = getActiveUsernameSafe();
+
+    setInterval(() => {
+      const nowUser = getActiveUsernameSafe();
+      const nowBal = readBalanceSafe();
+      if (nowUser && (nowUser !== lastObservedUser || nowBal !== lastObservedBalance)) {
+        lastObservedUser = nowUser;
+        lastObservedBalance = nowBal;
+        syncActiveUserNow({ username: nowUser, balance: nowBal });
+      }
+    }, 1500);
+
+    window.addEventListener('balanceUpdated', () => {
+      const nowBal = readBalanceSafe();
+      lastObservedBalance = nowBal;
+      syncActiveUserNow({ balance: nowBal });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const nowUser = getActiveUsernameSafe();
+      if (nowUser) {
+        syncActiveUserNow({ username: nowUser, balance: readBalanceSafe() });
+      }
+    });
+  })();
+</script>
   </body>
 </html>
