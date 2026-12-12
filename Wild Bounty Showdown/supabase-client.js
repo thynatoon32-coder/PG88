@@ -2,8 +2,8 @@
   'use strict';
 
   // Isi jika ingin menghubungkan ke proyek Supabase
-  const SUPABASE_URL = '';
-  const SUPABASE_ANON_KEY = '';
+const SUPABASE_URL = 'https://uiqpcvagmltgispgwrxk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_OnUMZy5b0U9fcF6ZVWvxHg_DmcK5lsm';
 
   function isConfigured() {
     return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
