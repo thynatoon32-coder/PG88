@@ -1,0 +1,8 @@
+{
+  "name": "Bounty Gold Showdown",
+  "description": "Game slot western bajak laut 6-gulungan dengan 3.600 cara menang, fitur tumble multiplier hingga x1024, simbol berbingkai emas, dan Free Spins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

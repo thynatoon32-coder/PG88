@@ -1,0 +1,6 @@
+{
+  "name": "Gates of Gatot Kaca 1000",
+  "description": "Simulasi game slot 6x5 bertema mitologi Nusantara Gates of Gatot Kaca 1000 dengan fitur Tumble, Orb Pengali hingga 1000x, Beli Spin Gratis, dan kredit virtual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

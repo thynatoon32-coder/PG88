@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bounty Gold Showdown</title>
+    <meta name="description" content="Game slot western bajak laut 6-gulungan dengan 3.600 cara menang, fitur tumble multiplier hingga x1024, simbol berbingkai emas, dan Free Spins." />
+    <meta property="og:title" content="Bounty Gold Showdown" />
+    <meta property="og:description" content="Game slot western bajak laut 6-gulungan dengan 3.600 cara menang, fitur tumble multiplier hingga x1024, simbol berbingkai emas, dan Free Spins." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#1a0d06] text-amber-50 antialiased selection:bg-amber-500/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- Letakkan sebelum tag </body> di setiap index.html milik game -->
+<script src="../balance-sync.js"></script>
+<script>
+    // 1. Ambil saldo saat game dibuka
+    let currentCoins = GameSync.getBalance();
+
+    // 2. Panggil fungsi ini setiap kali tombol SPIN ditekan (mengurangi saldo)
+    function onPlayerSpin(betAmount) {
+        if (GameSync.getBalance() < betAmount) {
+            alert('Koin virtual tidak cukup!');
+            return false;
+        }
+        currentCoins = GameSync.updateBalance(-betAmount, 'Spin Bet');
+        return true;
+    }
+
+    // 3. Panggil fungsi ini setiap kali pemain MENANG (menambah saldo)
+    function onPlayerWin(winAmount) {
+        if (winAmount > 0) {
+            currentCoins = GameSync.updateBalance(winAmount, 'Spin Win');
+        }
+    }
+
+    // 4. Tombol kembali ke Lobby
+    function backToLobby() {
+        window.location.href = '../index.html';
+    }
+</script>
+  </body>
+</html>

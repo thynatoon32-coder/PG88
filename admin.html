@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin UPBET200 - Control Panel</title>
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="googlebot" content="noindex,nofollow,noarchive">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            font-size: 12px;
+        }
+        .header-maroon {
+            background-color: #6b2434;
+        }
+        .btn-maroon {
+            background-color: #702636;
+            color: #ffffff;
+            transition: all 0.15s ease;
+        }
+        .btn-maroon:hover, .btn-maroon.active {
+            background-color: #521926;
+            box-shadow: inset 3px 0 0 #fbbf24;
+        }
+        .card-panel {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        .sidebar-box-header {
+            background-color: #e8eff7;
+            color: #1e40af;
+            border-bottom: 1px solid #d1d5db;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(2px);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== 1. ADMIN LOGIN GATE ==================== -->
+    <div id="adminLoginGate" class="fixed inset-0 z-50 bg-gray-900/90 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white border border-gray-300 rounded shadow-2xl overflow-hidden">
+            <div class="header-maroon p-5 text-center text-white">
+                <div class="w-11 h-11 bg-white/15 rounded-lg flex items-center justify-center mx-auto mb-2 border border-white/25">
+                    <i class="fa-solid fa-shield-halved text-amber-300 text-xl"></i>
+                </div>
+                <h1 class="text-base font-extrabold tracking-wide uppercase">ADMIN UPBET200</h1>
+                <p class="text-[11px] text-rose-100">System Control & Management Panel</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Username Admin</label>
+                    <input type="text" id="adminUserIn" required placeholder="superadmin" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded px-3 py-2 focus:outline-none focus:border-[#6b2434]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Password Admin</label>
+                    <input type="password" id="adminPassIn" required placeholder="••••••••" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded px-3 py-2 focus:outline-none focus:border-[#6b2434]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Lokasi Sesi Panel</label>
+                    <select id="adminLoginLocationSelect" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded px-3 py-2 focus:outline-none focus:border-[#6b2434]">
+                        <option value="Medan, Sumatera Utara|Asia/Jakarta|GMT+7">Medan, Sumatera Utara (GMT+7)</option>
+                        <option value="Jakarta, DKI Jakarta|Asia/Jakarta|GMT+7">Jakarta, DKI Jakarta (GMT+7)</option>
+                        <option value="Bandung, Jawa Barat|Asia/Jakarta|GMT+7">Bandung, Jawa Barat (GMT+7)</option>
+                        <option value="Surabaya, Jawa Timur|Asia/Jakarta|GMT+7">Surabaya, Jawa Timur (GMT+7)</option>
+                        <option value="Makassar, Sulawesi Selatan|Asia/Makassar|GMT+8">Makassar, Sulawesi Selatan (GMT+8)</option>
+                        <option value="Jayapura, Papua|Asia/Jayapura|GMT+9">Jayapura, Papua (GMT+9)</option>
+                        <option value="CUSTOM">Lokasi Kustom...</option>
+                    </select>
+                </div>
+                <div id="adminLoginCustomLocWrap" class="hidden">
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Kota / Lokasi Kustom</label>
+                    <input type="text" id="adminLoginCustomLocInput" placeholder="Contoh: Banda Aceh, Aceh" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded px-3 py-2 focus:outline-none focus:border-[#6b2434]">
+                </div>
+                <button type="submit" class="w-full btn-maroon font-bold py-2.5 rounded text-xs uppercase tracking-wider shadow">
+                    LOGIN TO PANEL
+                </button>
+                <p class="text-[11px] text-gray-500 text-center">Default: <span class="text-gray-800 font-mono font-bold">superadmin</span> / <span class="text-gray-800 font-mono font-bold">admin2026</span></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN ADMIN DASHBOARD ==================== -->
+    <div id="adminDashboard" class="hidden flex-1 flex flex-col">
+        <header class="header-maroon text-white px-4 py-2 sticky top-0 z-30 shadow">
+            <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-5">
+                    <a href="#" onclick="switchTab('all-user')" class="text-base font-extrabold tracking-tight text-white flex items-center space-x-1.5">
+                        <span>Admin UPBET200</span>
+                    </a>
+                    <nav class="hidden md:flex items-center space-x-4 text-xs font-medium text-rose-100">
+                        <button onclick="switchTab('all-user')" class="hover:text-white transition-colors">Users</button>
+                        <button onclick="switchTab('pasaran')" class="hover:text-white transition-colors">Pasaran</button>
+                        <button onclick="switchTab('all-deposit')" class="hover:text-white transition-colors relative">
+                            Deposit
+                            <span id="badgeTopDepo" class="hidden ml-1 bg-amber-400 text-gray-900 font-bold text-[10px] px-1.5 rounded-full">0</span>
+                        </button>
+                        <button onclick="switchTab('all-wd')" class="hover:text-white transition-colors relative">
+                            Withdraw
+                            <span id="badgeTopWd" class="hidden ml-1 bg-amber-400 text-gray-900 font-bold text-[10px] px-1.5 rounded-full">0</span>
+                        </button>
+                        <a href="index.html" target="_blank" class="hover:text-amber-300 transition-colors flex items-center space-x-1">
+                            <span>Lobby</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                        <a href="/analytics" class="hover:text-amber-300 transition-colors flex items-center space-x-1">
+                            <span>Analytics</span>
+                            <i class="fa-solid fa-chart-line text-[10px]"></i>
+                        </a>
+                    </nav>
+                </div>
+
+                <div id="adminGlobalSearchWrapper" class="relative order-3 lg:order-2 w-full lg:flex-1 lg:max-w-md">
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-magnifying-glass text-rose-200/80 text-xs absolute left-3 pointer-events-none"></i>
+                        <input
+                            id="adminGlobalSearchInput"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="Cari user, aktivitas game, atau event..."
+                            onfocus="openAdminGlobalSearch()"
+                            oninput="handleAdminGlobalSearch(this.value)"
+                            class="w-full pl-8 pr-14 py-1.5 rounded bg-black/25 border border-white/20 text-xs text-white placeholder-rose-200/75 focus:outline-none focus:border-amber-300 focus:bg-black/35 transition-all"
+                        >
+                        <button
+                            id="adminGlobalSearchClear"
+                            type="button"
+                            onclick="clearAdminGlobalSearch()"
+                            class="hidden absolute right-2 text-rose-200 hover:text-white px-1"
+                            title="Bersihkan pencarian"
+                        >
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                        <span id="adminGlobalSearchKbd" class="hidden sm:inline-block absolute right-2 text-[10px] font-mono text-rose-200/80 bg-white/10 border border-white/15 px-1.5 py-0.5 rounded pointer-events-none">
+                            Ctrl+K
+                        </span>
+                    </div>
+                    <div
+                        id="adminGlobalSearchDropdown"
+                        class="hidden absolute left-0 right-0 mt-1.5 bg-white text-gray-800 border border-gray-300 rounded shadow-2xl z-50 max-h-[70vh] overflow-y-auto"
+                    ></div>
+                </div>
+
+                <div class="flex items-center space-x-3 text-[11px] order-2 lg:order-3">
+                    <button type="button" onclick="openLocationModal()" class="bg-black/25 hover:bg-black/40 border border-white/20 px-2.5 py-1 rounded text-amber-200 flex items-center space-x-1.5 transition" title="Ubah Lokasi Panel Admin">
+                        <i class="fa-solid fa-location-dot text-amber-300"></i>
+                        <span id="headerLocationLabel" class="font-semibold max-w-[140px] truncate">Medan, Sumatera Utara</span>
+                        <i class="fa-solid fa-pen text-[9px] text-rose-200"></i>
+                    </button>
+                    <div class="flex items-center space-x-1.5 text-rose-100">
+                        <i class="fa-solid fa-user-circle"></i>
+                        <span class="font-semibold text-white">superadmin</span>
+                    </div>
+                    <button onclick="adminLogout()" class="hover:text-amber-300 flex items-center space-x-1 text-rose-100">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                    <div class="hidden sm:flex items-center space-x-1.5 text-rose-100 border-l border-white/20 pl-3">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="liveServerClock" class="font-mono">Memuat waktu...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 max-w-[1600px] w-full mx-auto p-3 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="card-panel p-3 flex items-start space-x-3 relative">
+                    <div class="text-amber-500 text-2xl mt-0.5">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="pr-4">
+                        <h4 class="font-bold text-gray-800 text-xs">Penghapusan Domain Website</h4>
+                        <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">
+                            Diharapkan domain-domain yang di Requestkan Hapus dari Skype atau dari Admin Panel untuk NS-nya dihapuskan juga.
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-gear text-gray-400 text-xs absolute top-2.5 right-2.5"></i>
+                </div>
+
+                <div class="card-panel p-3 flex items-start space-x-3 relative">
+                    <div class="text-amber-500 text-2xl mt-0.5">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="pr-4">
+                        <h4 class="font-bold text-gray-800 text-xs">Optimise Aktivasi Domain Mandiri</h4>
+                        <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">
+                            Sekarang Anda Bisa Mengaktifkan Domain Langsung Melalui Menu List Domain <a href="#" onclick="showToast('Semua domain aktif & terhubung!')" class="text-blue-600 underline font-semibold">Panduan Klik Disini</a>
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-gear text-gray-400 text-xs absolute top-2.5 right-2.5"></i>
+                </div>
+
+                <div class="card-panel p-3 flex items-start space-x-3 relative">
+                    <div class="text-amber-500 text-2xl mt-0.5">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="pr-4">
+                        <h4 class="font-bold text-gray-800 text-xs">Rate USDT Akuran UPBET200 Bulan Ini</h4>
+                        <p class="text-[11px] text-gray-600 mt-0.5 leading-snug">
+                            Akuran UPBET200 akan dihitung berdasarkan :<br>
+                            Rate Tanggal : <strong class="text-gray-800">Hari Ini (Auto-Sync)</strong><br>
+                            Sebesar : <strong class="text-gray-800">16,812 Per 1 USDT</strong> <span class="text-[10px] text-gray-500">(sudah ditambah 1% dari Rate seharusnya)</span>
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-gear text-gray-400 text-xs absolute top-2.5 right-2.5"></i>
+                </div>
+            </div>
+
+            <div class="bg-[#fef9c3] border border-[#fde047] px-3 py-1.5 rounded text-[11px] text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center space-x-2">
+                    <span class="font-bold">Info Panel:</span>
+                    <span>Total Member Terdaftar: <strong id="statTotalUsers">0</strong> | Total Saldo Member: <strong id="statTotalBalance" class="text-emerald-700">IDR 0</strong> | Transaksi Pending: <strong id="statPendingTx" class="text-red-600">0</strong></span>
+                </div>
+                <div class="flex items-center space-x-2 text-[10px] font-mono text-amber-800">
+                    <span>Lokasi: <strong id="bannerLocationText">Medan, Sumatera Utara</strong></span>
+                    <span>•</span>
+                    <span>UPBET200 ENGINE v4.2</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                <aside class="lg:col-span-2 space-y-3">
+                    <div class="card-panel overflow-hidden">
+                        <div class="sidebar-box-header px-3 py-2 flex items-center justify-between">
+                            <span class="flex items-center space-x-1.5">
+                                <i class="fa-solid fa-gear"></i>
+                                <span>Service</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                        <div class="p-2 space-y-1.5 bg-white">
+                            <button onclick="switchTab('all-user')" id="btnTab-all-user" class="btn-maroon active w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">All Users</button>
+                            <button onclick="switchTab('all-deposit')" id="btnTab-all-deposit" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Deposit</button>
+                            <button onclick="switchTab('all-wd')" id="btnTab-all-wd" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Withdraw</button>
+                            <button onclick="switchTab('service-rekening')" id="btnTab-service-rekening" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Rekening</button>
+                            <button onclick="switchTab('service-mutasi')" id="btnTab-service-mutasi" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Mutasi Bank</button>
+                            <button onclick="switchTab('service-balance')" id="btnTab-service-balance" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Balance Bank</button>
+                        </div>
+                    </div>
+
+                    <div class="card-panel overflow-hidden">
+                        <div class="sidebar-box-header px-3 py-2 flex items-center justify-between">
+                            <span class="flex items-center space-x-1.5">
+                                <i class="fa-solid fa-building-columns"></i>
+                                <span>Bank & Register</span>
+                            </span>
+                        </div>
+                        <div class="p-2 space-y-1.5 bg-white">
+                            <button onclick="switchTab('admin-register')" id="btnTab-admin-register" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Register Member</button>
+                            <button onclick="switchTab('service-bank-online')" id="btnTab-service-bank-online" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Bank Online</button>
+                            <button onclick="switchTab('service-payment-gateway')" id="btnTab-service-payment-gateway" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Payment Gateway</button>
+                            <button onclick="switchTab('reset-pass')" id="btnTab-reset-pass" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Reset Password</button>
+                        </div>
+                    </div>
+
+                    <div class="card-panel overflow-hidden">
+                        <div class="sidebar-box-header px-3 py-2 flex items-center justify-between bg-[#e6f4ea] text-[#137333]">
+                            <span class="flex items-center space-x-1.5">
+                                <i class="fa-solid fa-dice"></i>
+                                <span>Bets</span>
+                            </span>
+                        </div>
+                        <div class="p-2 space-y-1.5 bg-white">
+                            <button onclick="switchTab('bets-table')" id="btnTab-bets-table" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Bets Table</button>
+                            <button onclick="switchTab('bets-list')" id="btnTab-bets-list" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">List Bets</button>
+                            <button onclick="switchTab('bets-buangan')" id="btnTab-bets-buangan" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Bets Buangan</button>
+                            <button onclick="switchTab('bets-buangan-terpasang')" id="btnTab-bets-buangan-terpasang" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Buangan Terpasang</button>
+                            <button onclick="switchTab('bets-outstanding')" id="btnTab-bets-outstanding" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Outstanding Sportsbook</button>
+                        </div>
+                    </div>
+
+                    <div class="card-panel overflow-hidden">
+                        <div class="sidebar-box-header px-3 py-2 flex items-center justify-between bg-[#fef7e0] text-[#b06000]">
+                            <span class="flex items-center space-x-1.5">
+                                <i class="fa-solid fa-gift"></i>
+                                <span>Freebet, Bonus & Promo</span>
+                            </span>
+                        </div>
+                        <div class="p-2 space-y-1.5 bg-white">
+                            <button onclick="switchTab('bonus-player')" id="btnTab-bonus-player" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Bonus All Player</button>
+                            <button onclick="switchTab('pesan-player')" id="btnTab-pesan-player" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">Pesan All Player</button>
+                            <button onclick="switchTab('history-player')" id="btnTab-history-player" class="btn-maroon w-full py-1.5 px-2 rounded text-center font-semibold text-[11px]">History All Player</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <main class="lg:col-span-10 space-y-3">
+                    <div id="tabContent-all-user" class="tab-panel space-y-3">
+                        <div class="card-panel p-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                                <h2 class="text-base font-bold text-gray-800">All Users</h2>
+                                <button onclick="switchTab('admin-register')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-[11px] font-bold">
+                                    + Tambah User Baru
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                <span class="font-semibold text-gray-700">Search</span>
+                                <select id="searchFieldSelect" class="border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 focus:outline-none">
+                                    <option value="username">Username</option>
+                                    <option value="fullName">Nama Lengkap</option>
+                                    <option value="bank">Rekening / E-Wallet</option>
+                                </select>
+                                <input type="text" id="searchMemberInput" oninput="renderUsersTable()" placeholder="Masukkan kata kunci..." class="border border-gray-300 rounded px-2.5 py-1 w-48 focus:outline-none focus:border-blue-500">
+                                <button onclick="renderUsersTable()" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded font-semibold">Search</button>
+
+                                <span class="font-semibold text-gray-700 ml-2">Status</span>
+                                <select id="filterStatusSelect" onchange="renderUsersTable()" class="border border-gray-300 rounded px-2 py-1 bg-white text-gray-700">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Suspend">Suspend</option>
+                                </select>
+
+                                <div class="ml-auto flex items-center space-x-1.5">
+                                    <span class="font-semibold text-gray-700">Sort</span>
+                                    <select id="sortFieldSelect" onchange="renderUsersTable()" class="border border-gray-300 rounded px-2 py-1 bg-white text-gray-700">
+                                        <option value="newest">Join Date</option>
+                                        <option value="balance">Saldo Tertinggi</option>
+                                        <option value="username">Username</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100 text-[11px]">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                                        <input type="checkbox" id="chkShowPass" onchange="renderUsersTable()" checked class="rounded border-gray-300 text-blue-600">
+                                        <span class="text-gray-700 font-medium">Show Password</span>
+                                    </label>
+                                    <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                                        <input type="checkbox" id="chkShowPhone" onchange="renderUsersTable()" class="rounded border-gray-300 text-blue-600">
+                                        <span class="text-gray-700 font-medium">Show Phone</span>
+                                    </label>
+                                    <button onclick="refreshDashboard(); showToast('Data diperbarui!')" class="bg-gray-600 hover:bg-gray-700 text-white px-2.5 py-1 rounded font-semibold">
+                                        Refresh
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="font-semibold text-gray-700">Enter OTP</span>
+                                    <input type="text" placeholder="Masukkan OTP" class="border border-gray-300 rounded px-2 py-1 w-28 text-[11px]">
+                                    <button onclick="showToast('OTP terverifikasi!')" class="bg-gray-500 hover:bg-gray-600 text-white px-2.5 py-1 rounded font-semibold">Submit OTP</button>
+                                    <button onclick="showToast('Kode OTP dikirim ke email admin!')" class="bg-gray-700 hover:bg-gray-800 text-white px-2.5 py-1 rounded font-semibold">Request OTP via Email</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#d1e7dd] border-b border-[#badbcc] px-3 py-2 flex items-center justify-between text-[#0f5132]">
+                                <div class="flex items-center space-x-1.5 font-bold text-xs">
+                                    <i class="fa-solid fa-list-check"></i>
+                                    <span>List Users</span>
+                                </div>
+                                <span class="text-[11px]">Klik badge <strong>Winrate/RTP</strong> untuk mengatur persentase kemenangan player</span>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-[11px]">
+                                    <thead>
+                                        <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                            <th class="py-2.5 px-3 border-r border-gray-200 w-10">No.</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">Username</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">Password / RTP</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">IP Address & Saldo</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">Waktu Aktivitas</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">Nama Lengkap</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">Aktivitas Terakhir / Payment Account</th>
+                                            <th class="py-2.5 px-3 border-r border-gray-200">Status</th>
+                                            <th class="py-2.5 px-3 text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-admin-register" class="tab-panel hidden">
+                        <div class="card-panel p-5 max-w-xl space-y-4">
+                            <h2 class="text-sm font-bold text-gray-800 border-b pb-2 flex items-center space-x-2">
+                                <i class="fa-solid fa-user-plus text-[#6b2434]"></i>
+                                <span>Registrasi Akun Member Baru</span>
+                            </h2>
+                            <form onsubmit="createNewMember(event)" class="space-y-3">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Username Member *</label>
+                                    <input type="text" id="addUsername" required placeholder="Contoh: cendol88" class="w-full border border-gray-300 rounded px-3 py-1.5 focus:outline-none focus:border-[#6b2434]">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Nama Lengkap Rekening *</label>
+                                    <input type="text" id="addFullName" required placeholder="Contoh: I KOMANG KAE" class="w-full border border-gray-300 rounded px-3 py-1.5 focus:outline-none focus:border-[#6b2434]">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block font-bold text-gray-700 mb-1">Bank / E-Wallet</label>
+                                        <select id="addBankType" class="w-full border border-gray-300 rounded px-3 py-1.5 bg-white">
+                                            <option value="DANA">DANA</option>
+                                            <option value="BCA">BCA</option>
+                                            <option value="BRI">BRI</option>
+                                            <option value="MANDIRI">MANDIRI</option>
+                                            <option value="OVO">OVO</option>
+                                            <option value="GOPAY">GOPAY</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-gray-700 mb-1">Nomor Rekening / HP</label>
+                                        <input type="text" id="addBankNo" placeholder="081234567890" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Kata Sandi *</label>
+                                    <input type="text" id="addPassword" required placeholder="Minimal 6 karakter" class="w-full border border-gray-300 rounded px-3 py-1.5 focus:outline-none focus:border-[#6b2434]">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Saldo Awal (IDR)</label>
+                                    <input type="number" id="addBalance" value="100000" min="0" step="10000" class="w-full border border-gray-300 rounded px-3 py-1.5 focus:outline-none focus:border-[#6b2434]">
+                                </div>
+                                <button type="submit" class="w-full btn-maroon font-bold py-2 rounded text-xs uppercase tracking-wider">
+                                    + SIMPAN & DAFTARKAN MEMBER
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-all-deposit" class="tab-panel hidden">
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#d1e7dd] border-b border-[#badbcc] px-3 py-2 font-bold text-[#0f5132]">
+                                Manajemen & Persetujuan Deposit Member
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                            <th class="py-2.5 px-3">Waktu</th>
+                                            <th class="py-2.5 px-3">Username</th>
+                                            <th class="py-2.5 px-3">Metode / Ref</th>
+                                            <th class="py-2.5 px-3">Jumlah (IDR)</th>
+                                            <th class="py-2.5 px-3">Status</th>
+                                            <th class="py-2.5 px-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="depositTableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-all-wd" class="tab-panel hidden">
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#d1e7dd] border-b border-[#badbcc] px-3 py-2 font-bold text-[#0f5132]">
+                                Manajemen & Persetujuan Withdraw (WD) Member
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                            <th class="py-2.5 px-3">Waktu</th>
+                                            <th class="py-2.5 px-3">Username</th>
+                                            <th class="py-2.5 px-3">Bank / E-Wallet Tujuan</th>
+                                            <th class="py-2.5 px-3">Jumlah (IDR)</th>
+                                            <th class="py-2.5 px-3">Status</th>
+                                            <th class="py-2.5 px-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="wdTableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-service-rekening" class="tab-panel hidden">
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#e8eff7] border-b border-gray-300 px-3 py-2 flex justify-between items-center">
+                                <span class="font-bold text-blue-900">Daftar Rekening Tujuan Deposit</span>
+                                <button onclick="openAddBankModal()" class="btn-maroon px-3 py-1 rounded font-bold text-[11px]">+ Tambah Rekening</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                            <th class="py-2.5 px-3">Nama Bank / E-Wallet</th>
+                                            <th class="py-2.5 px-3">Atas Nama (A/N)</th>
+                                            <th class="py-2.5 px-3">Nomor Rekening</th>
+                                            <th class="py-2.5 px-3">Status</th>
+                                            <th class="py-2.5 px-3 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rekeningTableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-service-mutasi" class="tab-panel hidden">
+                        <div class="card-panel p-4 space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Mutasi Bank Masuk (Auto-Check)</h3>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                        <th class="py-2 px-3">Waktu</th>
+                                        <th class="py-2 px-3">Bank Tujuan</th>
+                                        <th class="py-2 px-3">Keterangan / Pengirim</th>
+                                        <th class="py-2 px-3">Nominal Masuk</th>
+                                        <th class="py-2 px-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mutasiBankTableBody" class="divide-y divide-gray-200">
+                                    <tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada mutasi bank terbaru.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-service-balance" class="tab-panel hidden">
+                        <div class="card-panel p-4 space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Balance Bank / Saldo Rekening Perusahaan</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3" id="bankBalanceCards"></div>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-service-bank-online" class="tab-panel hidden">
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#e8eff7] border-b border-gray-300 px-3 py-2 font-bold text-blue-900">
+                                Kontrol Status Bank Online / Gangguan
+                            </div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                        <th class="py-2.5 px-3">Nama Bank / E-Wallet</th>
+                                        <th class="py-2.5 px-3">Status Layanan</th>
+                                        <th class="py-2.5 px-3 text-right">Ubah Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bankOnlineTableBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-service-payment-gateway" class="tab-panel hidden">
+                        <div class="card-panel p-5 max-w-lg space-y-4">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Konfigurasi Payment Gateway & QRIS</h3>
+                            <form onsubmit="savePaymentGatewayConfig(event)" class="space-y-3">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Provider Aktif</label>
+                                    <select id="pgProvider" class="w-full border border-gray-300 rounded px-3 py-1.5 bg-white">
+                                        <option value="PAY4D / ORAPAY">PAY4D / OraPay Gateway</option>
+                                        <option value="MIDTRANS">Midtrans QRIS Auto</option>
+                                        <option value="MANUAL">Manual Transfer Bank</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Merchant API Key</label>
+                                    <input type="text" id="pgApiKey" placeholder="merchant_live_xxxxxxxx" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <button type="submit" class="btn-maroon px-4 py-2 rounded font-bold text-xs">Simpan Konfigurasi</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-bets-table" class="tab-panel hidden">
+                        <div class="card-panel p-4 space-y-4">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Bets Table - Rekapitulasi Turnover & Win/Lose</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="border border-gray-300 bg-gray-50 p-3 rounded">
+                                    <p class="text-gray-500 font-semibold">Total Taruhan (Turnover)</p>
+                                    <h4 id="statTotalTurnover" class="text-lg font-extrabold text-gray-900 mt-1">IDR 0</h4>
+                                </div>
+                                <div class="border border-gray-300 bg-gray-50 p-3 rounded">
+                                    <p class="text-gray-500 font-semibold">Total Payout Member</p>
+                                    <h4 id="statTotalPayout" class="text-lg font-extrabold text-emerald-700 mt-1">IDR 0</h4>
+                                </div>
+                                <div class="border border-gray-300 bg-gray-50 p-3 rounded">
+                                    <p class="text-gray-500 font-semibold">Gross Gaming Revenue (Win/Lose)</p>
+                                    <h4 id="statTotalGGR" class="text-lg font-extrabold text-[#6b2434] mt-1">IDR 0</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-bets-list" class="tab-panel hidden">
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#e6f4ea] border-b border-gray-300 px-3 py-2 font-bold text-[#137333]">List Bets - Riwayat Taruhan Live</div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                        <th class="py-2 px-3">Waktu</th>
+                                        <th class="py-2 px-3">Username</th>
+                                        <th class="py-2 px-3">Game / Pasaran</th>
+                                        <th class="py-2 px-3">Taruhan</th>
+                                        <th class="py-2 px-3">Win / Hasil</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listBetsTableBody" class="divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-bets-buangan" class="tab-panel hidden">
+                        <div class="card-panel p-4 max-w-lg space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Pengaturan Bets Buangan</h3>
+                            <form onsubmit="saveBetsBuangan(event)" class="space-y-3">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Pasaran / Permainan</label>
+                                    <input type="text" id="buanganGame" value="Togel & Slot Buangan" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Nomor / Pola Buangan</label>
+                                    <textarea id="buanganList" rows="3" placeholder="1234, 5678, 9900" class="w-full border border-gray-300 rounded px-3 py-1.5"></textarea>
+                                </div>
+                                <button type="submit" class="btn-maroon px-4 py-2 rounded font-bold">Simpan Buangan</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-bets-buangan-terpasang" class="tab-panel hidden">
+                        <div class="card-panel p-4">
+                            <h3 class="font-bold text-gray-800 border-b pb-2 mb-3">Buangan Terpasang</h3>
+                            <p class="text-gray-500 text-center py-6">Belum ada data buangan terpasang hari ini.</p>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-bets-outstanding" class="tab-panel hidden">
+                        <div class="card-panel p-4">
+                            <h3 class="font-bold text-gray-800 border-b pb-2 mb-3">Outstanding Sportsbook</h3>
+                            <p class="text-gray-500 text-center py-6">Tidak ada taruhan sportsbook berjalan saat ini.</p>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-pasaran" class="tab-panel hidden">
+                        <div class="card-panel p-4 space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Jadwal & Status Pasaran Aktif</h3>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 border-b border-gray-300 font-bold">
+                                        <th class="py-2 px-3">Nama Pasaran</th>
+                                        <th class="py-2 px-3">Jam Tutup</th>
+                                        <th class="py-2 px-3">Jam Result</th>
+                                        <th class="py-2 px-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr><td class="py-2 px-3 font-bold">PASARAN UTAMA A</td><td class="py-2 px-3">17:25 WIB</td><td class="py-2 px-3">17:45 WIB</td><td class="py-2 px-3"><span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px]">BUKA</span></td></tr>
+                                    <tr><td class="py-2 px-3 font-bold">PASARAN UTAMA B</td><td class="py-2 px-3">22:45 WIB</td><td class="py-2 px-3">23:00 WIB</td><td class="py-2 px-3"><span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px]">BUKA</span></td></tr>
+                                    <tr><td class="py-2 px-3 font-bold">PASARAN UTAMA C</td><td class="py-2 px-3">13:35 WIB</td><td class="py-2 px-3">14:00 WIB</td><td class="py-2 px-3"><span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px]">BUKA</span></td></tr>
+                                    <tr><td class="py-2 px-3 font-bold">SIMULASI SLOT & KARTU</td><td class="py-2 px-3">24 JAM</td><td class="py-2 px-3">REAL-TIME</td><td class="py-2 px-3"><span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[10px]">ONLINE</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-bonus-player" class="tab-panel hidden">
+                        <div class="card-panel p-5 max-w-lg space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Kirim Bonus Massal ke Semua Member</h3>
+                            <form onsubmit="handleSendBonus(event)" class="space-y-3">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Keterangan Bonus</label>
+                                    <input type="text" id="bonusName" required placeholder="Bonus Cashback / Freebet" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Nominal Per Player (IDR)</label>
+                                    <input type="number" id="bonusAmount" required min="1000" step="1000" placeholder="50000" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <button type="submit" class="btn-maroon px-4 py-2 rounded font-bold">Kirim Bonus Sekarang</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-pesan-player" class="tab-panel hidden">
+                        <div class="card-panel p-5 max-w-lg space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Broadcast Pengumuman ke Lobby</h3>
+                            <form onsubmit="handleSendBroadcast(event)" class="space-y-3">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Judul Pengumuman</label>
+                                    <input type="text" id="broadcastTitle" required placeholder="INFO EVENT GACOR" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Isi Running Text</label>
+                                    <textarea id="broadcastMsg" required rows="3" placeholder="Tulis pesan..." class="w-full border border-gray-300 rounded px-3 py-1.5"></textarea>
+                                </div>
+                                <button type="submit" class="btn-maroon px-4 py-2 rounded font-bold">Kirim Broadcast</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-history-player" class="tab-panel hidden">
+                        <div class="card-panel overflow-hidden">
+                            <div class="bg-[#d1e7dd] border-b border-[#badbcc] px-3 py-2 flex flex-wrap justify-between items-center gap-2">
+                                <span class="font-bold text-[#0f5132]">History Aktivitas & Putaran Game All Player</span>
+                                <div class="flex items-center gap-2">
+                                    <input
+                                        id="historyFilterInput"
+                                        type="text"
+                                        oninput="renderHistoryTable()"
+                                        placeholder="Filter username atau game..."
+                                        class="border border-[#badbcc] bg-white rounded px-2.5 py-1 text-[11px] text-gray-700 focus:outline-none focus:border-emerald-600"
+                                    >
+                                    <button onclick="clearAllHistory()" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-[11px] font-bold">Bersihkan History</button>
+                                </div>
+                            </div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-700 font-bold border-b border-gray-300">
+                                        <th class="py-2 px-3">Waktu</th>
+                                        <th class="py-2 px-3">Username</th>
+                                        <th class="py-2 px-3">Game</th>
+                                        <th class="py-2 px-3">Bet</th>
+                                        <th class="py-2 px-3">Win</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tabContent-reset-pass" class="tab-panel hidden">
+                        <div class="card-panel p-5 max-w-lg space-y-3">
+                            <h3 class="font-bold text-gray-800 border-b pb-2">Reset Password Member</h3>
+                            <form onsubmit="handleResetPassword(event)" class="space-y-3">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Username Member</label>
+                                    <input type="text" id="resetTargetUser" required placeholder="Masukkan username" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Password Baru</label>
+                                    <input type="text" id="resetNewPass" required placeholder="Masukkan password baru" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                                </div>
+                                <button type="submit" class="btn-maroon px-4 py-2 rounded font-bold">Reset Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL UBAH LOKASI PANEL ADMIN ==================== -->
+    <div id="modalLocationPanel" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-gray-300 w-full max-w-md rounded shadow-2xl overflow-hidden">
+            <div class="header-maroon p-3.5 text-white flex items-center justify-between">
+                <h3 class="font-bold text-xs uppercase"><i class="fa-solid fa-location-dot text-amber-300 mr-1.5"></i>Ubah Lokasi Panel Admin</h3>
+                <button onclick="closeLocationModal()" class="text-white hover:text-amber-300">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="saveAdminLocation(event)" class="p-4 space-y-3">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Preset Lokasi & Zona Waktu</label>
+                    <select id="panelLocationPreset" onchange="togglePanelCustomLocation()" class="w-full border border-gray-300 rounded px-3 py-1.5 bg-white">
+                        <option value="Medan, Sumatera Utara|Asia/Jakarta|GMT+7">Medan, Sumatera Utara (GMT+7)</option>
+                        <option value="Jakarta, DKI Jakarta|Asia/Jakarta|GMT+7">Jakarta, DKI Jakarta (GMT+7)</option>
+                        <option value="Bandung, Jawa Barat|Asia/Jakarta|GMT+7">Bandung, Jawa Barat (GMT+7)</option>
+                        <option value="Surabaya, Jawa Timur|Asia/Jakarta|GMT+7">Surabaya, Jawa Timur (GMT+7)</option>
+                        <option value="Denpasar, Bali|Asia/Makassar|GMT+8">Denpasar, Bali (GMT+8)</option>
+                        <option value="Makassar, Sulawesi Selatan|Asia/Makassar|GMT+8">Makassar, Sulawesi Selatan (GMT+8)</option>
+                        <option value="Jayapura, Papua|Asia/Jayapura|GMT+9">Jayapura, Papua (GMT+9)</option>
+                        <option value="CUSTOM">Lokasi Kustom...</option>
+                    </select>
+                </div>
+                <div id="panelCustomLocWrap" class="hidden space-y-2">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Nama Lokasi Kustom</label>
+                        <input type="text" id="panelCustomLocName" placeholder="Contoh: Banda Aceh, Aceh" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Label Zona Waktu</label>
+                        <select id="panelCustomZone" class="w-full border border-gray-300 rounded px-3 py-1.5 bg-white">
+                            <option value="Asia/Jakarta|GMT+7">WIB (GMT+7)</option>
+                            <option value="Asia/Makassar|GMT+8">WITA (GMT+8)</option>
+                            <option value="Asia/Jayapura|GMT+9">WIT (GMT+9)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t">
+                    <button type="button" onclick="closeLocationModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-1.5 rounded">Batal</button>
+                    <button type="submit" class="btn-maroon font-bold px-4 py-1.5 rounded uppercase">Terapkan Lokasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT DATA & SALDO MEMBER ==================== -->
+    <div id="modalEditUser" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-gray-300 w-full max-w-md rounded shadow-2xl overflow-hidden">
+            <div class="header-maroon p-3.5 text-white flex items-center justify-between">
+                <h3 class="font-bold text-xs uppercase">Edit Member: <span id="editModalTitleUser" class="text-amber-300"></span></h3>
+                <button onclick="closeEditModal()" class="text-white hover:text-amber-300">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="saveUserEdit(event)" class="p-4 space-y-3">
+                <input type="hidden" id="editUserIndex">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="editUserFullName" required class="w-full border border-gray-300 rounded px-3 py-1.5">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Payment Account (Bank / E-Wallet)</label>
+                    <input type="text" id="editUserPayment" required class="w-full border border-gray-300 rounded px-3 py-1.5">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Kata Sandi Baru</label>
+                    <input type="text" id="editUserPass" required class="w-full border border-gray-300 rounded px-3 py-1.5">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Nominal Saldo (IDR)</label>
+                    <input type="number" id="editUserBalance" required min="0" class="w-full border border-gray-300 text-emerald-700 font-bold rounded px-3 py-1.5">
+                    <div class="flex gap-1.5 mt-1.5">
+                        <button type="button" onclick="quickAddBalance(50000)" class="bg-gray-100 hover:bg-gray-200 text-emerald-700 font-bold px-2 py-1 rounded border border-gray-300">+50.000</button>
+                        <button type="button" onclick="quickAddBalance(100000)" class="bg-gray-100 hover:bg-gray-200 text-emerald-700 font-bold px-2 py-1 rounded border border-gray-300">+100.000</button>
+                        <button type="button" onclick="quickAddBalance(500000)" class="bg-gray-100 hover:bg-gray-200 text-emerald-700 font-bold px-2 py-1 rounded border border-gray-300">+500.000</button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t">
+                    <button type="button" onclick="closeEditModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-1.5 rounded">Batal</button>
+                    <button type="submit" class="btn-maroon font-bold px-4 py-1.5 rounded uppercase">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL SETTING WINRATE PLAYER ==================== -->
+    <div id="modalWinrate" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-gray-300 w-full max-w-md rounded shadow-2xl overflow-hidden">
+            <div class="header-maroon p-3.5 text-white flex items-center justify-between">
+                <h3 class="font-bold text-xs uppercase">Setting Winrate / RTP: <span id="winrateTargetName" class="text-amber-300"></span></h3>
+                <button onclick="closeWinrateModal()" class="text-white hover:text-amber-300">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="saveWinrateSetting(event)" class="p-4 space-y-3">
+                <input type="hidden" id="winrateTargetUsername">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Mode RTP Slot Member</label>
+                    <select id="winrateModeSelect" onchange="autoFillWinratePct()" class="w-full border border-gray-300 rounded px-3 py-1.5 bg-white">
+                        <option value="normal">Normal (RTP Seimbang 96%)</option>
+                        <option value="gacor">Gacor Maxwin (RTP Tinggi 98%)</option>
+                        <option value="rungkad">Rungkad (RTP Rendah 35%)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Persentase Winrate (%)</label>
+                    <input type="number" id="winratePercent" min="10" max="99" value="96" class="w-full border border-gray-300 font-bold text-blue-700 rounded px-3 py-1.5">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t">
+                    <button type="button" onclick="closeWinrateModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-1.5 rounded">Batal</button>
+                    <button type="submit" class="btn-maroon font-bold px-4 py-1.5 rounded uppercase">Simpan Winrate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH REKENING ==================== -->
+    <div id="modalAddBank" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-gray-300 w-full max-w-md rounded shadow-2xl overflow-hidden">
+            <div class="header-maroon p-3.5 text-white flex items-center justify-between">
+                <h3 class="font-bold text-xs uppercase">Tambah Rekening Tujuan Deposit</h3>
+                <button onclick="closeAddBankModal()" class="text-white hover:text-amber-300">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="saveNewBank(event)" class="p-4 space-y-3">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Nama Bank / E-Wallet</label>
+                    <input type="text" id="newBankName" required placeholder="BCA / MANDIRI / DANA" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Atas Nama (A/N)</label>
+                    <input type="text" id="newBankHolder" required placeholder="PT UPBET DIGITAL" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Nomor Rekening</label>
+                    <input type="text" id="newBankNumber" required placeholder="1234567890" class="w-full border border-gray-300 rounded px-3 py-1.5">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t">
+                    <button type="button" onclick="closeAddBankModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-1.5 rounded">Batal</button>
+                    <button type="submit" class="btn-maroon font-bold px-4 py-1.5 rounded uppercase">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="adminToast" class="fixed bottom-4 right-4 z-[60] header-maroon text-white px-4 py-2.5 rounded shadow-xl text-xs font-bold flex items-center space-x-2 transition-all duration-300 opacity-0 pointer-events-none border border-amber-300/40">
+        <i class="fa-solid fa-circle-check text-amber-300"></i>
+        <span id="adminToastMsg">Berhasil!</span>
+    </div>
+
+    <script>
+        const ADMIN_CREDENTIALS = {
+            username: 'superadmin',
+            password: 'admin2026'
+        };
+
+        const STORAGE_KEYS = {
+            USERS: 'upbet200_users',
+            TX: 'upbet200_transactions',
+            HISTORY: 'upbet200_game_history',
+            BANKS: 'upbet200_banks',
+            SETTINGS: 'upbet200_settings',
+            PLAYER_META: 'upbet200_player_local_meta',
+            PG_CONFIG: 'upbet200_pg_config',
+            BUANGAN: 'upbet200_bets_buangan',
+            ADMIN_LOC: 'upbet200_admin_location'
+        };
+
+        const syncChannel = ('BroadcastChannel' in window)
+            ? new BroadcastChannel('upbet200_live_sync')
+            : null;
+
+        function getAdminLocation() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_LOC);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.label) return parsed;
+                }
+            } catch (e) {}
+            return { label: 'Medan, Sumatera Utara', timeZone: 'Asia/Jakarta', offsetLabel: 'GMT+7' };
+        }
+
+        function setAdminLocation(locObj) {
+            const clean = {
+                label: String(locObj.label || 'Medan, Sumatera Utara').trim(),
+                timeZone: locObj.timeZone || 'Asia/Jakarta',
+                offsetLabel: locObj.offsetLabel || 'GMT+7'
+            };
+            try {
+                localStorage.setItem(STORAGE_KEYS.ADMIN_LOC, JSON.stringify(clean));
+                const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+                settings.adminLocation = clean.label;
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            } catch (e) {}
+            applyAdminLocationUI();
+            updateServerClock();
+            notifyLobbySync('admin_location_changed', clean);
+        }
+
+        function applyAdminLocationUI() {
+            const loc = getAdminLocation();
+            const hdr = document.getElementById('headerLocationLabel');
+            const ban = document.getElementById('bannerLocationText');
+            if (hdr) hdr.innerText = loc.label;
+            if (ban) ban.innerText = loc.label;
+        }
+
+        function togglePanelCustomLocation() {
+            const sel = document.getElementById('panelLocationPreset');
+            const wrap = document.getElementById('panelCustomLocWrap');
+            if (!sel || !wrap) return;
+            wrap.classList.toggle('hidden', sel.value !== 'CUSTOM');
+        }
+
+        function openLocationModal() {
+            const loc = getAdminLocation();
+            const sel = document.getElementById('panelLocationPreset');
+            const customWrap = document.getElementById('panelCustomLocWrap');
+            const customName = document.getElementById('panelCustomLocName');
+            const customZone = document.getElementById('panelCustomZone');
+
+            const matchOption = Array.from(sel.options).find(opt => opt.value.startsWith(loc.label + '|'));
+            if (matchOption) {
+                sel.value = matchOption.value;
+                customWrap.classList.add('hidden');
+            } else {
+                sel.value = 'CUSTOM';
+                customWrap.classList.remove('hidden');
+                if (customName) customName.value = loc.label;
+                if (customZone) customZone.value = `${loc.timeZone}|${loc.offsetLabel}`;
+            }
+            document.getElementById('modalLocationPanel').classList.remove('hidden');
+        }
+
+        function closeLocationModal() {
+            document.getElementById('modalLocationPanel').classList.add('hidden');
+        }
+
+        function saveAdminLocation(e) {
+            e.preventDefault();
+            const selVal = document.getElementById('panelLocationPreset').value;
+            if (selVal === 'CUSTOM') {
+                const name = document.getElementById('panelCustomLocName').value.trim();
+                const [tz, off] = (document.getElementById('panelCustomZone').value || 'Asia/Jakarta|GMT+7').split('|');
+                if (!name) {
+                    showToast('Masukkan nama lokasi kustom!');
+                    return;
+                }
+                setAdminLocation({ label: name, timeZone: tz, offsetLabel: off });
+            } else {
+                const [label, tz, off] = selVal.split('|');
+                setAdminLocation({ label, timeZone: tz, offsetLabel: off });
+            }
+            closeLocationModal();
+            showToast(`Lokasi panel diubah ke ${getAdminLocation().label}`);
+        }
+
+        document.getElementById('adminLoginLocationSelect')?.addEventListener('change', (e) => {
+            const wrap = document.getElementById('adminLoginCustomLocWrap');
+            if (wrap) wrap.classList.toggle('hidden', e.target.value !== 'CUSTOM');
+        });
+
+        function notifyLobbySync(eventType, detail = {}) {
+            try {
+                const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+                settings.lastAdminSync = Date.now();
+                settings.lastEventType = eventType;
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            } catch (e) {}
+
+            if (syncChannel) {
+                try {
+                    syncChannel.postMessage({
+                        source: 'admin',
+                        type: eventType,
+                        detail,
+                        timestamp: Date.now()
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function pushPlayerNotification(targetUsername, title, body) {
+            try {
+                const allMeta = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLAYER_META) || '{}');
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const targets = targetUsername === 'ALL'
+                    ? getUsers().map(u => (u.username || '').toLowerCase())
+                    : [String(targetUsername || '').toLowerCase()];
+
+                targets.forEach(key => {
+                    if (!key) return;
+                    if (!allMeta[key]) {
+                        allMeta[key] = {
+                            welcomeClaimed: false,
+                            rebateDate: '',
+                            karnavalDate: '',
+                            checkinDate: '',
+                            messages: []
+                        };
+                    }
+                    if (!Array.isArray(allMeta[key].messages)) {
+                        allMeta[key].messages = [];
+                    }
+                    allMeta[key].messages.unshift({ title, body, time: timeStr });
+                });
+
+                localStorage.setItem(STORAGE_KEYS.PLAYER_META, JSON.stringify(allMeta));
+            } catch (e) {}
+        }
+
+        const defaultUsers = [
+            {
+                username: 'Cendol4d',
+                password: 'password123',
+                fullName: 'I KOMANG KAE',
+                phone: '081234567890',
+                ip: '114.122.100.146',
+                lastActivity: '14 Des 2024 20:15',
+                paymentAccount: 'DANA - 081234567890 - I KOMANG KAE',
+                status: 'Active',
+                balance: 1500000,
+                winrateMode: 'gacor',
+                winratePct: 98
+            },
+            {
+                username: 'user88',
+                password: 'user888',
+                fullName: 'BAYU WIDHIYANTO',
+                phone: '081298765432',
+                ip: '182.1.44.210',
+                lastActivity: 'Hari Ini 19:40',
+                paymentAccount: 'BCA - 8830192831 - BAYU WIDHIYANTO',
+                status: 'Active',
+                balance: 500000,
+                winrateMode: 'normal',
+                winratePct: 96
+            }
+        ];
+
+        const defaultBanks = [
+            { id: 1, name: 'BCA', holder: 'PT UPBET DIGITAL', number: '8830192831', status: 'AKTIF' },
+            { id: 2, name: 'MANDIRI', holder: 'PT UPBET DIGITAL', number: '131000928312', status: 'AKTIF' },
+            { id: 3, name: 'DANA', holder: 'UPBET OFFICIAL', number: '081234567890', status: 'AKTIF' },
+            { id: 4, name: 'QRIS', holder: 'ALL PAYMENT GATEWAY', number: 'SCAN-QR-CODE-ONLINE', status: 'AKTIF' }
+        ];
+
+        function updateServerClock() {
+            const loc = getAdminLocation();
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const el = document.getElementById('liveServerClock');
+            if (!el) return;
+            try {
+                const parts = new Intl.DateTimeFormat('id-ID', {
+                    timeZone: loc.timeZone,
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).formatToParts(now);
+                const pick = (type) => parts.find(p => p.type === type)?.value || '';
+                el.innerText = `${pick('weekday')}, ${pick('day')} ${pick('month')} ${pick('year')} ${pick('hour')}:${pick('minute')}:${pick('second')} [${loc.offsetLabel}]`;
+            } catch (_) {
+                el.innerText = `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} [${loc.offsetLabel}]`;
+            }
+        }
+        setInterval(updateServerClock, 1000);
+        updateServerClock();
+        applyAdminLocationUI();
+
+        function getUsers() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.USERS);
+                if (!stored) {
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(defaultUsers));
+                    return defaultUsers;
+                }
+                const parsed = JSON.parse(stored);
+                return Array.isArray(parsed) ? parsed : [...defaultUsers];
+            } catch (e) {
+                return [...defaultUsers];
+            }
+        }
+
+        function saveUsers(users, syncType = 'users_updated') {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+            notifyLobbySync(syncType);
+            refreshDashboard();
+        }
+
+        function getTransactions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.TX);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveTransactions(txs, syncType = 'transactions_updated') {
+            localStorage.setItem(STORAGE_KEYS.TX, JSON.stringify(txs));
+            notifyLobbySync(syncType);
+            refreshDashboard();
+        }
+
+        function getGameHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function getBankList() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.BANKS);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEYS.BANKS, JSON.stringify(defaultBanks));
+                    return defaultBanks;
+                }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...defaultBanks];
+            } catch (e) {
+                return [...defaultBanks];
+            }
+        }
+
+        function saveBankList(banks) {
+            localStorage.setItem(STORAGE_KEYS.BANKS, JSON.stringify(banks));
+            notifyLobbySync('banks_updated');
+            renderRekeningTable();
+            renderBankOnlineTable();
+            renderBankBalanceCards();
+        }
+
+        window.onload = function() {
+            getUsers();
+            getBankList();
+            applyAdminLocationUI();
+            if (sessionStorage.getItem('upbet200_admin_logged') === 'true') {
+                showDashboard();
+            }
+        };
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEYS.ADMIN_LOC) {
+                applyAdminLocationUI();
+                updateServerClock();
+            }
+            if (sessionStorage.getItem('upbet200_admin_logged') === 'true') {
+                if (!e.key || Object.values(STORAGE_KEYS).includes(e.key)) {
+                    refreshDashboard();
+                }
+            }
+        });
+
+        if (syncChannel) {
+            syncChannel.onmessage = (event) => {
+                if (event.data && event.data.source === 'player' && sessionStorage.getItem('upbet200_admin_logged') === 'true') {
+                    refreshDashboard();
+                    if (event.data.type === 'new_deposit') {
+                        showToast(`Tiket Deposit baru masuk dari ${event.data.detail?.username || 'Player'}!`);
+                    } else if (event.data.type === 'new_withdraw') {
+                        showToast(`Permintaan WD baru dari ${event.data.detail?.username || 'Player'}!`);
+                    } else if (event.data.type === 'new_register') {
+                        showToast(`Member baru terdaftar: ${event.data.detail?.username || 'Player'}!`);
+                    } else if (event.data.type === 'game_spin_recorded') {
+                        showToast(`Putaran ${event.data.detail?.game || 'Game'} oleh ${event.data.detail?.username || 'Player'} tercatat.`);
+                    }
+                }
+            };
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUserIn').value.trim();
+            const p = document.getElementById('adminPassIn').value;
+            const locSel = document.getElementById('adminLoginLocationSelect')?.value || 'Medan, Sumatera Utara|Asia/Jakarta|GMT+7';
+
+            if (u === ADMIN_CREDENTIALS.username && p === ADMIN_CREDENTIALS.password) {
+                if (locSel === 'CUSTOM') {
+                    const customName = document.getElementById('adminLoginCustomLocInput')?.value.trim();
+                    if (customName) {
+                        setAdminLocation({ label: customName, timeZone: 'Asia/Jakarta', offsetLabel: 'GMT+7' });
+                    }
+                } else {
+                    const [label, tz, off] = locSel.split('|');
+                    setAdminLocation({ label, timeZone: tz, offsetLabel: off });
+                }
+                sessionStorage.setItem('upbet200_admin_logged', 'true');
+                showDashboard();
+                showToast(`Login berhasil (${getAdminLocation().label})!`);
+            } else {
+                showToast('Username atau Password salah!');
+            }
+        }
+
+        function showDashboard() {
+            applyAdminLocationUI();
+            updateServerClock();
+            document.getElementById('adminLoginGate').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            refreshDashboard();
+        }
+
+        function adminLogout() {
+            sessionStorage.removeItem('upbet200_admin_logged');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('adminLoginGate').classList.remove('hidden');
+        }
+
+        function refreshDashboard() {
+            applyAdminLocationUI();
+            const users = getUsers();
+            const txs = getTransactions();
+
+            document.getElementById('statTotalUsers').innerText = users.length;
+            const totalBal = users.reduce((sum, u) => sum + Number(u.balance || 0), 0);
+            document.getElementById('statTotalBalance').innerText = 'IDR ' + totalBal.toLocaleString('id-ID');
+
+            const pendingDepo = txs.filter(t => t.type === 'Deposit' && t.status === 'PENDING').length;
+            const pendingWd = txs.filter(t => t.type === 'Withdraw' && t.status === 'PENDING').length;
+            document.getElementById('statPendingTx').innerText = pendingDepo + pendingWd;
+
+            const badgeDepo = document.getElementById('badgeTopDepo');
+            const badgeWd = document.getElementById('badgeTopWd');
+            if (pendingDepo > 0) { badgeDepo.innerText = pendingDepo; badgeDepo.classList.remove('hidden'); } else { badgeDepo.classList.add('hidden'); }
+            if (pendingWd > 0) { badgeWd.innerText = pendingWd; badgeWd.classList.remove('hidden'); } else { badgeWd.classList.add('hidden'); }
+
+            renderUsersTable();
+            renderDepositTable();
+            renderWdTable();
+            renderHistoryTable();
+            renderRekeningTable();
+            renderMutasiBankTable();
+            renderBankOnlineTable();
+            renderBankBalanceCards();
+            renderListBetsTable();
+            renderBetsTableSummary();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.btn-maroon').forEach(el => el.classList.remove('active'));
+
+            const targetPanel = document.getElementById('tabContent-' + tabId);
+            const targetBtn = document.getElementById('btnTab-' + tabId);
+
+            if (targetPanel) targetPanel.classList.remove('hidden');
+            if (targetBtn) targetBtn.classList.add('active');
+        }
+
+        function renderUsersTable() {
+            const users = getUsers();
+            const keyword = document.getElementById('searchMemberInput').value.toLowerCase();
+            const searchField = document.getElementById('searchFieldSelect').value;
+            const statusFilter = document.getElementById('filterStatusSelect').value;
+            const sortBy = document.getElementById('sortFieldSelect').value;
+            const showPass = document.getElementById('chkShowPass').checked;
+            const showPhone = document.getElementById('chkShowPhone').checked;
+            const tbody = document.getElementById('usersTableBody');
+
+            let filtered = users.map((u, originalIdx) => ({ ...u, originalIdx }));
+
+            if (keyword) {
+                filtered = filtered.filter(u => {
+                    if (searchField === 'fullName') return (u.fullName || '').toLowerCase().includes(keyword);
+                    if (searchField === 'bank') return (u.paymentAccount || '').toLowerCase().includes(keyword);
+                    return (u.username || '').toLowerCase().includes(keyword);
+                });
+            }
+
+            if (statusFilter !== 'ALL') {
+                filtered = filtered.filter(u => (u.status || 'Active') === statusFilter);
+            }
+
+            if (sortBy === 'balance') {
+                filtered.sort((a, b) => Number(b.balance || 0) - Number(a.balance || 0));
+            } else if (sortBy === 'username') {
+                filtered.sort((a, b) => a.username.localeCompare(b.username));
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-gray-500">Tidak ada data user ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((u, idx) => {
+                const mode = (u.winrateMode || 'normal').toUpperCase();
+                const pct = u.winratePct || 96;
+                let rtpColor = 'bg-blue-100 text-blue-800 border-blue-300';
+                if (mode === 'GACOR') rtpColor = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+                if (mode === 'RUNGKAD') rtpColor = 'bg-red-100 text-red-800 border-red-300';
+
+                const isSuspended = (u.status || 'Active') === 'Suspend';
+                const statusSelectClass = isSuspended ? 'bg-red-600 text-white' : 'bg-[#2e7d32] text-white';
+                const payAcc = u.paymentAccount || `DANA - ${u.phone || '08123456789'} - ${u.fullName || u.username.toUpperCase()}`;
+
+                return `
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="py-2 px-3 border-r border-gray-200 text-gray-600 font-semibold">${idx + 1}</td>
+                    <td class="py-2 px-3 border-r border-gray-200">
+                        <div class="font-bold text-gray-900">${escapeAdminHtml(u.username)}</div>
+                        ${showPhone ? `<div class="text-[10px] text-gray-500 font-mono">${escapeAdminHtml(u.phone || '-')}</div>` : ''}
+                    </td>
+                    <td class="py-2 px-3 border-r border-gray-200 space-y-1">
+                        <div class="font-mono text-[10px] text-gray-600">${showPass ? 'Pass: <strong>' + escapeAdminHtml(u.password) + '</strong>' : 'Pass: ••••••'}</div>
+                        <button onclick="openWinrateForUser('${escapeAdminHtml(u.username)}')" class="${rtpColor} border px-1.5 py-0.5 rounded text-[10px] font-bold hover:opacity-80">
+                            RTP: ${mode} (${pct}%)
+                        </button>
+                    </td>
+                    <td class="py-2 px-3 border-r border-gray-200">
+                        <select class="border border-gray-300 rounded px-1.5 py-0.5 text-[10px] bg-white text-gray-700 mb-1 block">
+                            <option value="Medan, Sumatera Utara|Asia/Jakarta|GMT+7">Medan, Sumatera Utara (GMT+7)</option>
+                            <option value="Banda Aceh, Aceh|Asia/Jakarta|GMT+7">Banda Aceh, Aceh (GMT+7)</option>
+                            <option value="Sabang, Aceh|Asia/Jakarta|GMT+7">Sabang, Aceh (GMT+7)</option>
+                            <option value="Singkil, Aceh|Asia/Jakarta|GMT+7">Singkil, Aceh (GMT+7)</option>
+                            <option value="Pematangsiantar, Sumatera Utara|Asia/Jakarta|GMT+7">Pematangsiantar, Sumatera Utara (GMT+7)</option>
+                            <option value="Jakarta, DKI Jakarta|Asia/Jakarta|GMT+7">Jakarta, DKI Jakarta (GMT+7)</option>
+                            <option value="Bandung, Jawa Barat|Asia/Jakarta|GMT+7">Bandung, Jawa Barat (GMT+7)</option>
+                            <option value="Surabaya, Jawa Timur|Asia/Jakarta|GMT+7">Surabaya, Jawa Timur (GMT+7)</option>
+                            <option value="Denpasar, Bali|Asia/Makassar|GMT+8">Denpasar, Bali (GMT+8)</option>
+                            <option value="Makassar, Sulawesi Selatan|Asia/Makassar|GMT+8">Makassar, Sulawesi Selatan (GMT+8)</option>
+                            <option value="Jayapura, Papua|Asia/Jayapura|GMT+9">Jayapura, Papua (GMT+9)</option>
+                            <option value="CUSTOM">Lokasi Kustom...</option>
+                        </select>
+                    </td>
+                    <td class="py-2 px-3 border-r border-gray-200">
+                        <div class="flex items-center space-x-1">
+                            <select onchange="changeUserStatus(${u.originalIdx}, this.value)" class="${statusSelectClass} rounded px-2 py-1 text-[10px] font-bold cursor-pointer focus:outline-none">
+                                <option value="Active" ${!isSuspended ? 'selected' : ''}>Active</option>
+                                <option value="Suspend" ${isSuspended ? 'selected' : ''}>Suspend</option>
+                            </select>
+                            <button onclick="openEditModal(${u.originalIdx})" class="btn-maroon px-2.5 py-1 rounded text-[10px] font-bold">
+                                Update
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center space-x-1">
+                            <button onclick="openEditModal(${u.originalIdx})" title="Tambah/Kurangi Saldo" class="w-6 h-6 rounded bg-red-600 hover:bg-red-700 text-white text-[10px] flex items-center justify-center font-bold">$</button>
+                            <button onclick="openWinrateForUser('${escapeAdminHtml(u.username)}')" title="Atur Winrate / RTP" class="w-6 h-6 rounded bg-purple-700 hover:bg-purple-800 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-sliders"></i></button>
+                            <button onclick="openEditModal(${u.originalIdx})" title="Edit Profil & Rekening" class="w-6 h-6 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="switchTab('history-player')" title="Riwayat Taruhan" class="w-6 h-6 rounded bg-orange-600 hover:bg-orange-700 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                            <button onclick="deleteMember(${u.originalIdx})" title="Hapus Akun Member" class="w-6 h-6 rounded bg-emerald-700 hover:bg-red-700 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function changeUserStatus(idx, newStatus) {
+            const users = getUsers();
+            if (!users[idx]) return;
+            users[idx].status = newStatus;
+            saveUsers(users, 'status_changed');
+            showToast(`Status ${users[idx].username} diubah menjadi ${newStatus}`);
+        }
+
+        function createNewMember(e) {
+            e.preventDefault();
+            const username = document.getElementById('addUsername').value.trim();
+            const fullName = document.getElementById('addFullName').value.trim().toUpperCase();
+            const bankType = document.getElementById('addBankType').value;
+            const bankNo = document.getElementById('addBankNo').value.trim() || '081234567890';
+            const password = document.getElementById('addPassword').value;
+            const balance = Number(document.getElementById('addBalance').value || 0);
+
+            const users = getUsers();
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast('Username sudah terdaftar!');
+                return;
+            }
+
+            users.push({
+                username,
+                password,
+                fullName,
+                phone: bankNo,
+                ip: '114.122.100.' + Math.floor(Math.random() * 200 + 10),
+                lastActivity: 'Baru Saja',
+                paymentAccount: `${bankType} - ${bankNo} - ${fullName}`,
+                status: 'Active',
+                balance,
+                winrateMode: 'normal',
+                winratePct: 96
+            });
+            saveUsers(users, 'member_created');
+            pushPlayerNotification(username, 'Akun Terdaftar oleh Admin', `Selamat datang ${username}! Akun Anda aktif dengan saldo awal Rp ${balance.toLocaleString('id-ID')}.`);
+            e.target.reset();
+            switchTab('all-user');
+            showToast(`User ${username} berhasil ditambahkan!`);
+        }
+
+        function openEditModal(idx) {
+            const users = getUsers();
+            const u = users[idx];
+            if (!u) return;
+            document.getElementById('editUserIndex').value = idx;
+            document.getElementById('editModalTitleUser').innerText = u.username;
+            document.getElementById('editUserFullName').value = u.fullName || u.username;
+            document.getElementById('editUserPayment').value = u.paymentAccount || `DANA - 08123456789 - ${u.username}`;
+            document.getElementById('editUserPass').value = u.password;
+            document.getElementById('editUserBalance').value = u.balance;
+            document.getElementById('modalEditUser').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('modalEditUser').classList.add('hidden');
+        }
+
+        function quickAddBalance(amount) {
+            const el = document.getElementById('editUserBalance');
+            el.value = Number(el.value || 0) + amount;
+        }
+
+        function saveUserEdit(e) {
+            e.preventDefault();
+            const idx = Number(document.getElementById('editUserIndex').value);
+            const users = getUsers();
+            if (!users[idx]) return;
+
+            const oldBal = Number(users[idx].balance || 0);
+            const newBal = Number(document.getElementById('editUserBalance').value);
+            const payAcc = document.getElementById('editUserPayment').value;
+            const parsedPhone = (payAcc.split(' - ')[1] || users[idx].phone || '').trim();
+
+            users[idx].fullName = document.getElementById('editUserFullName').value.toUpperCase();
+            users[idx].paymentAccount = payAcc;
+            users[idx].phone = parsedPhone;
+            users[idx].password = document.getElementById('editUserPass').value;
+            users[idx].balance = newBal;
+
+            if (newBal !== oldBal) {
+                const diff = newBal - oldBal;
+                pushPlayerNotification(
+                    users[idx].username,
+                    'Penyesuaian Saldo Admin',
+                    `Saldo akun Anda diperbarui menjadi Rp ${newBal.toLocaleString('id-ID')} (${diff >= 0 ? '+' : ''}Rp ${diff.toLocaleString('id-ID')}).`
+                );
+            }
+
+            saveUsers(users, 'member_updated');
+            closeEditModal();
+            showToast(`Data ${users[idx].username} berhasil di-update!`);
+        }
+
+        function deleteMember(idx) {
+            const users = getUsers();
+            const target = users[idx];
+            if (!target) return;
+            if (!confirm(`Hapus permanen akun member "${target.username}"?`)) return;
+            users.splice(idx, 1);
+            saveUsers(users, 'member_deleted');
+            showToast(`Akun ${target.username} telah dihapus.`);
+        }
+
+        function openWinrateForUser(username) {
+            const users = getUsers();
+            const found = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+            if (!found) return;
+            document.getElementById('winrateTargetUsername').value = found.username;
+            document.getElementById('winrateTargetName').innerText = found.username;
+            document.getElementById('winrateModeSelect').value = found.winrateMode || 'normal';
+            document.getElementById('winratePercent').value = found.winratePct || 96;
+            document.getElementById('modalWinrate').classList.remove('hidden');
+        }
+
+        function autoFillWinratePct() {
+            const mode = document.getElementById('winrateModeSelect').value;
+            const pctIn = document.getElementById('winratePercent');
+            if (mode === 'gacor') pctIn.value = 98;
+            else if (mode === 'rungkad') pctIn.value = 35;
+            else pctIn.value = 96;
+        }
+
+        function closeWinrateModal() {
+            document.getElementById('modalWinrate').classList.add('hidden');
+        }
+
+        function saveWinrateSetting(e) {
+            e.preventDefault();
+            const uname = document.getElementById('winrateTargetUsername').value;
+            const mode = document.getElementById('winrateModeSelect').value;
+            const pct = Number(document.getElementById('winratePercent').value);
+
+            const users = getUsers();
+            const idx = users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
+            if (idx !== -1) {
+                users[idx].winrateMode = mode;
+                users[idx].winratePct = pct;
+                saveUsers(users, 'winrate_updated');
+                closeWinrateModal();
+                showToast(`RTP ${uname} diatur ke ${mode.toUpperCase()} (${pct}%)!`);
+            }
+        }
+
+        function renderDepositTable() {
+            const txs = getTransactions().filter(t => t.type === 'Deposit');
+            const tbody = document.getElementById('depositTableBody');
+            if (txs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500">Belum ada permintaan deposit masuk.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = txs.map(t => {
+                let badge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded font-bold text-[10px]">PENDING</span>`;
+                if (t.status === 'SUKSES') badge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded font-bold text-[10px]">SUKSES</span>`;
+                if (t.status === 'DITOLAK') badge = `<span class="bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded font-bold text-[10px]">DITOLAK</span>`;
+
+                const actionBtns = t.status === 'PENDING' ? `
+                    <button onclick="processTransaction('${t.id}', 'SUKSES')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold mr-1">Approve</button>
+                    <button onclick="processTransaction('${t.id}', 'DITOLAK')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded font-bold">Reject</button>
+                ` : `<span class="text-gray-400 italic">Selesai</span>`;
+
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-2.5 px-3 text-gray-600">${escapeAdminHtml(t.time)}</td>
+                        <td class="py-2.5 px-3 font-bold text-gray-900">${escapeAdminHtml(t.username)}</td>
+                        <td class="py-2.5 px-3 text-blue-700 font-semibold">${escapeAdminHtml(t.method)} <span class="text-[10px] text-gray-500 font-mono">${escapeAdminHtml(t.ref || '')}</span></td>
+                        <td class="py-2.5 px-3 font-extrabold text-emerald-700">IDR ${Number(t.amount).toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3">${badge}</td>
+                        <td class="py-2.5 px-3 text-right">${actionBtns}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderWdTable() {
+            const txs = getTransactions().filter(t => t.type === 'Withdraw');
+            const tbody = document.getElementById('wdTableBody');
+            if (txs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500">Belum ada permintaan withdraw.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = txs.map(t => {
+                let badge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded font-bold text-[10px]">PENDING</span>`;
+                if (t.status === 'SUKSES') badge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded font-bold text-[10px]">SUKSES</span>`;
+                if (t.status === 'DITOLAK') badge = `<span class="bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded font-bold text-[10px]">DITOLAK</span>`;
+
+                const actionBtns = t.status === 'PENDING' ? `
+                    <button onclick="processTransaction('${t.id}', 'SUKSES')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold mr-1">Approve</button>
+                    <button onclick="processTransaction('${t.id}', 'DITOLAK')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded font-bold">Reject</button>
+                ` : `<span class="text-gray-400 italic">Selesai</span>`;
+
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-2.5 px-3 text-gray-600">${escapeAdminHtml(t.time)}</td>
+                        <td class="py-2.5 px-3 font-bold text-gray-900">${escapeAdminHtml(t.username)}</td>
+                        <td class="py-2.5 px-3 text-purple-700 font-semibold">${escapeAdminHtml(t.method)}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-[#6b2434]">IDR ${Number(t.amount).toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3">${badge}</td>
+                        <td class="py-2.5 px-3 text-right">${actionBtns}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function processTransaction(txId, newStatus) {
+            const txs = getTransactions();
+            const txIdx = txs.findIndex(t => t.id === txId);
+            if (txIdx === -1) return;
+
+            const tx = txs[txIdx];
+            tx.status = newStatus;
+
+            const users = getUsers();
+            const uIdx = users.findIndex(u => u.username.toLowerCase() === tx.username.toLowerCase());
+            const amtFormatted = Number(tx.amount).toLocaleString('id-ID');
+
+            if (uIdx !== -1) {
+                if (tx.type === 'Deposit' && newStatus === 'SUKSES') {
+                    users[uIdx].balance = Number(users[uIdx].balance || 0) + Number(tx.amount);
+                    pushPlayerNotification(tx.username, 'Deposit Disetujui (SUKSES)', `Deposit Rp ${amtFormatted} via ${tx.method} telah ditambahkan ke saldo Anda.`);
+                } else if (tx.type === 'Deposit' && newStatus === 'DITOLAK') {
+                    pushPlayerNotification(tx.username, 'Deposit Ditolak', `Tiket Deposit Rp ${amtFormatted} (${tx.ref || tx.method}) ditolak oleh CS.`);
+                } else if (tx.type === 'Withdraw' && newStatus === 'SUKSES') {
+                    pushPlayerNotification(tx.username, 'Penarikan (WD) Berhasil', `Dana WD Rp ${amtFormatted} ke ${tx.method} telah berhasil ditransfer.`);
+                } else if (tx.type === 'Withdraw' && newStatus === 'DITOLAK') {
+                    users[uIdx].balance = Number(users[uIdx].balance || 0) + Number(tx.amount);
+                    pushPlayerNotification(tx.username, 'Penarikan (WD) Ditolak', `Pengajuan WD Rp ${amtFormatted} ditolak dan saldo telah dikembalikan ke akun Anda.`);
+                }
+                saveUsers(users, 'tx_processed');
+            }
+
+            saveTransactions(txs, 'tx_processed');
+            showToast(`Transaksi ${tx.username} berhasil di-${newStatus}!`);
+        }
+
+        function renderMutasiBankTable() {
+            const tbody = document.getElementById('mutasiBankTableBody');
+            if (!tbody) return;
+            const depos = getTransactions().filter(t => t.type === 'Deposit');
+            if (depos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada mutasi bank terbaru.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = depos.map(d => `
+                <tr class="hover:bg-gray-50">
+                    <td class="py-2 px-3 text-gray-600">${escapeAdminHtml(d.time)}</td>
+                    <td class="py-2 px-3 font-bold text-blue-800">${escapeAdminHtml(d.method)}</td>
+                    <td class="py-2 px-3 text-gray-800">${escapeAdminHtml(d.username)} (${escapeAdminHtml(d.ref || 'DEPOSIT')})</td>
+                    <td class="py-2 px-3 font-bold text-emerald-700">+IDR ${Number(d.amount).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3">
+                        <span class="px-2 py-0.5 rounded font-bold text-[10px] ${
+                            d.status === 'SUKSES' ? 'bg-emerald-100 text-emerald-800' :
+                            d.status === 'DITOLAK' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+                        }">${escapeAdminHtml(d.status)}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderRekeningTable() {
+            const banks = getBankList();
+            const tbody = document.getElementById('rekeningTableBody');
+            tbody.innerHTML = banks.map((b, idx) => `
+                <tr class="hover:bg-gray-50">
+                    <td class="py-2.5 px-3 font-bold text-blue-800">${escapeAdminHtml(b.name)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-gray-800">${escapeAdminHtml(b.holder)}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-gray-900">${escapeAdminHtml(b.number)}</td>
+                    <td class="py-2.5 px-3"><span class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold text-[10px]">${escapeAdminHtml(b.status)}</span></td>
+                    <td class="py-2.5 px-3 text-right">
+                        <button onclick="deleteBank(${idx})" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded font-bold">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddBankModal() { document.getElementById('modalAddBank').classList.remove('hidden'); }
+        function closeAddBankModal() { document.getElementById('modalAddBank').classList.add('hidden'); }
+
+        function saveNewBank(e) {
+            e.preventDefault();
+            const name = document.getElementById('newBankName').value.trim().toUpperCase();
+            const holder = document.getElementById('newBankHolder').value.trim().toUpperCase();
+            const number = document.getElementById('newBankNumber').value.trim();
+
+            const banks = getBankList();
+            banks.push({ id: Date.now(), name, holder, number, status: 'AKTIF' });
+            saveBankList(banks);
+            closeAddBankModal();
+            e.target.reset();
+            showToast('Rekening tujuan baru berhasil ditambahkan!');
+        }
+
+        function deleteBank(idx) {
+            const banks = getBankList();
+            banks.splice(idx, 1);
+            saveBankList(banks);
+            showToast('Rekening dihapus.');
+        }
+
+        function renderBankOnlineTable() {
+            const banks = getBankList();
+            const tbody = document.getElementById('bankOnlineTableBody');
+            tbody.innerHTML = banks.map((b, idx) => {
+                const isOnline = b.status === 'AKTIF';
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-2.5 px-3 font-bold text-gray-900">${escapeAdminHtml(b.name)}</td>
+                        <td class="py-2.5 px-3">
+                            <span class="px-2 py-0.5 rounded font-bold text-[10px] text-white ${isOnline ? 'bg-emerald-600' : 'bg-red-600'}">
+                                ${isOnline ? 'ONLINE (NORMAL)' : 'GANGGUAN (OFFLINE)'}
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right">
+                            <button onclick="toggleBankStatus(${idx})" class="btn-maroon px-3 py-1 rounded font-bold text-[10px]">
+                                Ubah Status
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleBankStatus(idx) {
+            const banks = getBankList();
+            banks[idx].status = banks[idx].status === 'AKTIF' ? 'GANGGUAN' : 'AKTIF';
+            saveBankList(banks);
+            showToast(`Status ${banks[idx].name} diperbarui!`);
+        }
+
+        function renderBankBalanceCards() {
+            const banks = getBankList();
+            const container = document.getElementById('bankBalanceCards');
+            container.innerHTML = banks.map(b => `
+                <div class="border border-gray-300 bg-gray-50 p-3 rounded space-y-1">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-[#6b2434]">${escapeAdminHtml(b.name)}</span>
+                        <span class="text-[10px] text-gray-500 font-mono">${escapeAdminHtml(b.number)}</span>
+                    </div>
+                    <h4 class="text-base font-extrabold text-emerald-700">IDR ${(Math.random() * 40000000 + 15000000).toLocaleString('id-ID', {maximumFractionDigits:0})}</h4>
+                    <p class="text-[10px] text-gray-500">${escapeAdminHtml(b.holder)}</p>
+                </div>
+            `).join('');
+        }
+
+        function savePaymentGatewayConfig(e) {
+            e.preventDefault();
+            const provider = document.getElementById('pgProvider').value;
+            const key = document.getElementById('pgApiKey').value;
+            localStorage.setItem(STORAGE_KEYS.PG_CONFIG, JSON.stringify({ provider, key }));
+            notifyLobbySync('pg_updated');
+            showToast(`Payment Gateway ${provider} disimpan!`);
+        }
+
+        function renderListBetsTable() {
+            const history = getGameHistory();
+            const tbody = document.getElementById('listBetsTableBody');
+            if (history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada taruhan aktif tercatat.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = history.map(h => `
+                <tr class="hover:bg-gray-50">
+                    <td class="py-2 px-3 font-mono text-gray-600">${escapeAdminHtml(h.time)}</td>
+                    <td class="py-2 px-3 font-bold text-gray-900">${escapeAdminHtml(h.username)}</td>
+                    <td class="py-2 px-3 text-blue-700 font-semibold">${escapeAdminHtml(h.game)}</td>
+                    <td class="py-2 px-3">IDR ${Number(h.bet).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 font-bold ${h.win > 0 ? 'text-emerald-700' : 'text-gray-400'}">
+                        ${h.win > 0 ? '+IDR ' + Number(h.win).toLocaleString('id-ID') : '0'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveBetsBuangan(e) {
+            e.preventDefault();
+            const game = document.getElementById('buanganGame').value.trim();
+            const list = document.getElementById('buanganList').value.trim();
+            localStorage.setItem(STORAGE_KEYS.BUANGAN, JSON.stringify({ game, list, updatedAt: Date.now() }));
+            showToast('Daftar bets buangan berhasil disimpan!');
+        }
+
+        function renderBetsTableSummary() {
+            const history = getGameHistory();
+            const totalTurnover = history.reduce((acc, cur) => acc + Number(cur.bet || 0), 0);
+            const totalPayout = history.reduce((acc, cur) => acc + Number(cur.win || 0), 0);
+            const ggr = totalTurnover - totalPayout;
+
+            document.getElementById('statTotalTurnover').innerText = 'IDR ' + totalTurnover.toLocaleString('id-ID');
+            document.getElementById('statTotalPayout').innerText = 'IDR ' + totalPayout.toLocaleString('id-ID');
+            document.getElementById('statTotalGGR').innerText = 'IDR ' + ggr.toLocaleString('id-ID');
+        }
+
+        function handleSendBonus(e) {
+            e.preventDefault();
+            const bName = document.getElementById('bonusName').value.trim();
+            const bAmt = Number(document.getElementById('bonusAmount').value);
+            const users = getUsers();
+            users.forEach(u => { u.balance = Number(u.balance || 0) + bAmt; });
+            saveUsers(users, 'mass_bonus');
+            pushPlayerNotification('ALL', `Bonus Massal: ${bName}`, `Selamat! Anda menerima bonus +Rp ${bAmt.toLocaleString('id-ID')} dari Admin UPBET200.`);
+            e.target.reset();
+            showToast(`Bonus "${bName}" IDR ${bAmt.toLocaleString('id-ID')} dikirim ke semua member!`);
+        }
+
+        function handleSendBroadcast(e) {
+            e.preventDefault();
+            const title = document.getElementById('broadcastTitle').value.trim();
+            const msg = document.getElementById('broadcastMsg').value.trim();
+            const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+            settings.broadcast = `📢 [${title.toUpperCase()}] ${msg}`;
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            pushPlayerNotification('ALL', `Pengumuman: ${title.toUpperCase()}`, msg);
+            notifyLobbySync('broadcast_sent');
+            showToast('Broadcast pengumuman dikirim ke lobby!');
+        }
+
+        function renderHistoryTable() {
+            const history = getGameHistory();
+            const filterEl = document.getElementById('historyFilterInput');
+            const filterVal = (filterEl ? filterEl.value : '').trim().toLowerCase();
+            const filtered = filterVal
+                ? history.filter(h =>
+                    (h.username || '').toLowerCase().includes(filterVal) ||
+                    (h.game || '').toLowerCase().includes(filterVal) ||
+                    (h.mode || '').toLowerCase().includes(filterVal) ||
+                    (h.time || '').toLowerCase().includes(filterVal)
+                  )
+                : history;
+            const tbody = document.getElementById('historyTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada history permainan yang cocok.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(h => `
+                <tr class="hover:bg-gray-50">
+                    <td class="py-2 px-3 font-mono text-gray-600">${escapeAdminHtml(h.time)}</td>
+                    <td class="py-2 px-3 font-bold text-gray-900">${escapeAdminHtml(h.username)}</td>
+                    <td class="py-2 px-3 text-blue-700">${escapeAdminHtml(h.game)} (${escapeAdminHtml(h.mode || 'normal')})</td>
+                    <td class="py-2 px-3">IDR ${Number(h.bet).toLocaleString('id-ID')}</td>
+                    <td class="py-2 px-3 font-bold ${h.win > 0 ? 'text-emerald-700' : 'text-gray-400'}">
+                        ${h.win > 0 ? '+IDR ' + Number(h.win).toLocaleString('id-ID') : '0'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function clearAllHistory() {
+            if (!confirm('Hapus seluruh riwayat putaran game?')) return;
+            localStorage.removeItem(STORAGE_KEYS.HISTORY);
+            notifyLobbySync('history_cleared');
+            refreshDashboard();
+            showToast('History game telah dibersihkan.');
+        }
+
+        function handleResetPassword(e) {
+            e.preventDefault();
+            const uname = document.getElementById('resetTargetUser').value.trim();
+            const newPass = document.getElementById('resetNewPass').value;
+            const users = getUsers();
+            const idx = users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
+            if (idx === -1) {
+                showToast(`Username "${uname}" tidak ditemukan!`);
+                return;
+            }
+            users[idx].password = newPass;
+            saveUsers(users, 'password_reset');
+            pushPlayerNotification(users[idx].username, 'Reset Password Berhasil', `Password akun Anda telah direset oleh Admin.`);
+            e.target.reset();
+            showToast(`Password untuk ${users[idx].username} berhasil direset!`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('adminToast');
+            document.getElementById('adminToastMsg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        function escapeAdminHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getPortalAnalyticsEvents() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('upbet200_analytics_events') || '[]');
+                return Array.isArray(raw) ? raw : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function openAdminGlobalSearch() {
+            const input = document.getElementById('adminGlobalSearchInput');
+            handleAdminGlobalSearch(input ? input.value : '');
+        }
+
+        function closeAdminGlobalSearch() {
+            const dd = document.getElementById('adminGlobalSearchDropdown');
+            if (dd) dd.classList.add('hidden');
+        }
+
+        function clearAdminGlobalSearch() {
+            const input = document.getElementById('adminGlobalSearchInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            handleAdminGlobalSearch('');
+        }
+
+        function jumpFromAdminSearch(type, value) {
+            closeAdminGlobalSearch();
+            if (type === 'user') {
+                switchTab('all-user');
+                const searchEl = document.getElementById('searchMemberInput');
+                const fieldEl = document.getElementById('searchFieldSelect');
+                const statusEl = document.getElementById('filterStatusSelect');
+                if (fieldEl) fieldEl.value = 'username';
+                if (statusEl) statusEl.value = 'ALL';
+                if (searchEl) searchEl.value = value;
+                renderUsersTable();
+                showToast(`Menampilkan user "${value}"`);
+            } else if (type === 'history') {
+                switchTab('history-player');
+                const filterEl = document.getElementById('historyFilterInput');
+                if (filterEl) filterEl.value = value;
+                renderHistoryTable();
+                showToast(`Filter aktivitas game: "${value}"`);
+            } else if (type === 'tx-Deposit') {
+                switchTab('all-deposit');
+                showToast(`Membuka Deposit (${value})`);
+            } else if (type === 'tx-Withdraw') {
+                switchTab('all-wd');
+                showToast(`Membuka Withdraw (${value})`);
+            } else if (type === 'tab') {
+                switchTab(value);
+            }
+        }
+
+        function handleAdminGlobalSearch(rawQuery) {
+            const dd = document.getElementById('adminGlobalSearchDropdown');
+            const clearBtn = document.getElementById('adminGlobalSearchClear');
+            const kbdEl = document.getElementById('adminGlobalSearchKbd');
+            if (!dd) return;
+
+            const q = String(rawQuery || '').trim().toLowerCase();
+            if (clearBtn && kbdEl) {
+                if (q) {
+                    clearBtn.classList.remove('hidden');
+                    kbdEl.classList.add('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                    kbdEl.classList.remove('hidden');
+                }
+            }
+
+            dd.classList.remove('hidden');
+
+            const users = getUsers();
+            const history = getGameHistory();
+            const txs = getTransactions();
+            const events = getPortalAnalyticsEvents();
+
+            if (!q) {
+                dd.innerHTML = `
+                    <div class="p-3 space-y-2">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Akses Cepat Pencarian Global</div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                            <button type="button" onclick="jumpFromAdminSearch('tab', 'all-user')" class="flex items-center gap-2 p-2 rounded bg-gray-50 hover:bg-amber-50 text-left font-semibold text-gray-700">
+                                <i class="fa-solid fa-users text-blue-600"></i>
+                                <span>Users (${users.length})</span>
+                            </button>
+                            <button type="button" onclick="jumpFromAdminSearch('tab', 'history-player')" class="flex items-center gap-2 p-2 rounded bg-gray-50 hover:bg-amber-50 text-left font-semibold text-gray-700">
+                                <i class="fa-solid fa-gamepad text-purple-600"></i>
+                                <span>Aktivitas Game (${history.length})</span>
+                            </button>
+                            <button type="button" onclick="jumpFromAdminSearch('tab', 'all-deposit')" class="flex items-center gap-2 p-2 rounded bg-gray-50 hover:bg-amber-50 text-left font-semibold text-gray-700">
+                                <i class="fa-solid fa-money-bill-transfer text-emerald-600"></i>
+                                <span>Deposit / WD (${txs.length})</span>
+                            </button>
+                            <button type="button" onclick="jumpFromAdminSearch('tab', 'pasaran')" class="flex items-center gap-2 p-2 rounded bg-gray-50 hover:bg-amber-50 text-left font-semibold text-gray-700">
+                                <i class="fa-solid fa-dice text-[#6b2434]"></i>
+                                <span>Pasaran & Bets</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const matchedUsers = users.filter(u =>
+                (u.username || '').toLowerCase().includes(q) ||
+                (u.fullName || '').toLowerCase().includes(q) ||
+                (u.phone || '').toLowerCase().includes(q) ||
+                (u.paymentAccount || '').toLowerCase().includes(q) ||
+                (u.status || '').toLowerCase().includes(q)
+            ).slice(0, 5);
+
+            const matchedHistory = history.filter(h =>
+                (h.game || '').toLowerCase().includes(q) ||
+                (h.username || '').toLowerCase().includes(q) ||
+                (h.mode || '').toLowerCase().includes(q) ||
+                (h.time || '').toLowerCase().includes(q)
+            ).slice(0, 5);
+
+            const matchedTxs = txs.filter(t =>
+                (t.username || '').toLowerCase().includes(q) ||
+                (t.type || '').toLowerCase().includes(q) ||
+                (t.method || '').toLowerCase().includes(q) ||
+                (t.ref || '').toLowerCase().includes(q) ||
+                (t.status || '').toLowerCase().includes(q)
+            ).slice(0, 4);
+
+            const matchedEvents = events.filter(ev =>
+                (ev.gameTitle || '').toLowerCase().includes(q) ||
+                (ev.eventType || '').toLowerCase().includes(q) ||
+                (ev.page || '').toLowerCase().includes(q) ||
+                (ev.device || '').toLowerCase().includes(q)
+            ).slice(0, 4);
+
+            const menuItems = [
+                { label: 'All Users', tab: 'all-user', keys: 'user member akun saldo' },
+                { label: 'Deposit', tab: 'all-deposit', keys: 'deposit topup saldo' },
+                { label: 'Withdraw', tab: 'all-wd', keys: 'withdraw wd tarik' },
+                { label: 'Pasaran Aktif', tab: 'pasaran', keys: 'pasaran slot simulasi' },
+                { label: 'Bets Table & GGR', tab: 'bets-table', keys: 'bets turnover ggr payout' },
+                { label: 'History All Player', tab: 'history-player', keys: 'history riwayat spin game' },
+                { label: 'Bonus All Player', tab: 'bonus-player', keys: 'bonus freebet cashback' },
+                { label: 'Reset Password', tab: 'reset-pass', keys: 'reset password sandi' },
+            ].filter(m => m.label.toLowerCase().includes(q) || m.keys.includes(q)).slice(0, 3);
+
+            const total = matchedUsers.length + matchedHistory.length + matchedTxs.length + matchedEvents.length + menuItems.length;
+            if (total === 0) {
+                dd.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">Tidak ada hasil untuk "<strong>${escapeAdminHtml(rawQuery)}</strong>"</div>`;
+                return;
+            }
+
+            let html = '';
+
+            if (matchedUsers.length) {
+                html += `<div class="p-2 border-b border-gray-100"><div class="px-2 pb-1 text-[10px] font-bold uppercase text-blue-700">Users (${matchedUsers.length})</div>`;
+                html += matchedUsers.map(u => `
+                    <button type="button" data-search-type="user" data-search-val="${escapeAdminHtml(u.username)}" class="admin-gs-item w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-gray-100 text-left">
+                        <div>
+                            <div class="font-bold text-gray-900">${escapeAdminHtml(u.username)} <span class="font-normal text-gray-500">${u.fullName ? '· ' + escapeAdminHtml(u.fullName) : ''}</span></div>
+                            <div class="text-[10px] text-gray-500">IDR ${Number(u.balance || 0).toLocaleString('id-ID')} · RTP ${escapeAdminHtml((u.winrateMode || 'normal').toUpperCase())}</div>
+                        </div>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${u.status === 'Suspend' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${escapeAdminHtml(u.status || 'Active')}</span>
+                    </button>
+                `).join('') + `</div>`;
+            }
+
+            if (matchedHistory.length) {
+                html += `<div class="p-2 border-b border-gray-100"><div class="px-2 pb-1 text-[10px] font-bold uppercase text-purple-700">Aktivitas Game (${matchedHistory.length})</div>`;
+                html += matchedHistory.map(h => `
+                    <button type="button" data-search-type="history" data-search-val="${escapeAdminHtml(h.game || h.username)}" class="admin-gs-item w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-gray-100 text-left">
+                        <div>
+                            <div class="font-bold text-gray-900">${escapeAdminHtml(h.game)}</div>
+                            <div class="text-[10px] text-gray-500">${escapeAdminHtml(h.username)} · Bet IDR ${Number(h.bet || 0).toLocaleString('id-ID')} · ${escapeAdminHtml(h.time || '')}</div>
+                        </div>
+                        <span class="font-bold text-[10px] ${Number(h.win || 0) > 0 ? 'text-emerald-700' : 'text-gray-400'}">${Number(h.win || 0) > 0 ? '+IDR ' + Number(h.win).toLocaleString('id-ID') : '0'}</span>
+                    </button>
+                `).join('') + `</div>`;
+            }
+
+            if (matchedTxs.length) {
+                html += `<div class="p-2 border-b border-gray-100"><div class="px-2 pb-1 text-[10px] font-bold uppercase text-emerald-700">Transaksi / Event (${matchedTxs.length})</div>`;
+                html += matchedTxs.map(t => `
+                    <button type="button" data-search-type="tx-${escapeAdminHtml(t.type)}" data-search-val="${escapeAdminHtml(t.username)}" class="admin-gs-item w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-gray-100 text-left">
+                        <div>
+                            <div class="font-bold text-gray-900">${escapeAdminHtml(t.type)} · ${escapeAdminHtml(t.username)}</div>
+                            <div class="text-[10px] text-gray-500">${escapeAdminHtml(t.method || '')} · IDR ${Number(t.amount || 0).toLocaleString('id-ID')}</div>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-600">${escapeAdminHtml(t.status)}</span>
+                    </button>
+                `).join('') + `</div>`;
+            }
+
+            if (matchedEvents.length) {
+                html += `<div class="p-2 border-b border-gray-100"><div class="px-2 pb-1 text-[10px] font-bold uppercase text-amber-700">Event Portal (${matchedEvents.length})</div>`;
+                html += matchedEvents.map(ev => `
+                    <a href="/analytics" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-gray-100 text-left block">
+                        <div>
+                            <div class="font-bold text-gray-900">${escapeAdminHtml(ev.gameTitle || ev.page)} <span class="font-mono text-[10px] text-amber-700">[${escapeAdminHtml(ev.eventType)}]</span></div>
+                            <div class="text-[10px] text-gray-500">${escapeAdminHtml(ev.device || 'Desktop')} · ${escapeAdminHtml(ev.dateKey || '')}</div>
+                        </div>
+                        <span class="text-[10px] font-semibold text-blue-600">Analytics →</span>
+                    </a>
+                `).join('') + `</div>`;
+            }
+
+            if (menuItems.length) {
+                html += `<div class="p-2"><div class="px-2 pb-1 text-[10px] font-bold uppercase text-gray-500">Navigasi Modul</div>`;
+                html += menuItems.map(m => `
+                    <button type="button" data-search-type="tab" data-search-val="${escapeAdminHtml(m.tab)}" class="admin-gs-item w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-gray-100 text-left font-semibold text-gray-800">
+                        <span>${escapeAdminHtml(m.label)}</span>
+                        <span class="text-[10px] text-gray-400">Buka →</span>
+                    </button>
+                `).join('') + `</div>`;
+            }
+
+            dd.innerHTML = html;
+            dd.querySelectorAll('.admin-gs-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    jumpFromAdminSearch(btn.getAttribute('data-search-type'), btn.getAttribute('data-search-val'));
+                });
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('adminGlobalSearchWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeAdminGlobalSearch();
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            const tag = document.activeElement?.tagName;
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                const input = document.getElementById('adminGlobalSearchInput');
+                if (input) {
+                    input.focus();
+                    openAdminGlobalSearch();
+                }
+            } else if (e.key === '/' && !isTyping) {
+                e.preventDefault();
+                const input = document.getElementById('adminGlobalSearchInput');
+                if (input) {
+                    input.focus();
+                    openAdminGlobalSearch();
+                }
+            } else if (e.key === 'Escape') {
+                closeAdminGlobalSearch();
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script>
+(function () {
+  'use strict';
+  const sb = window.UpbetSupabase;
+  if (!sb || !sb.isConfigured()) return;
+
+  async function pullAdminFromSupabase() {
+    try {
+      const [profiles, txs, history, settingsRows] = await Promise.all([
+        sb.sbSelect('profiles', '?order=created_at.desc'),
+        sb.sbSelect('transactions', '?order=created_at.desc'),
+        sb.sbSelect('game_history', '?order=created_at.desc&limit=200'),
+        sb.sbSelect('panel_settings', '?id=eq.1')
+      ]);
+
+      if (Array.isArray(profiles)) {
+        const mappedUsers = profiles.map(p => ({
+          username: p.username,
+          password: p.password_plain || '123456',
+          fullName: p.full_name || p.username,
+          phone: p.phone || '',
+          ip: p.ip_address || '114.122.100.146',
+          lastActivity: p.last_activity || 'Hari Ini',
+          paymentAccount: p.payment_account || `DANA - ${p.phone || '-'} - ${p.full_name || p.username}`,
+          status: p.status || 'Active',
+          balance: Number(p.balance || 0),
+          winrateMode: p.winrate_mode || 'normal',
+          winratePct: Number(p.winrate_pct || 96)
+        }));
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(mappedUsers));
+      }
+
+      if (Array.isArray(txs)) {
+        const mappedTx = txs.map(t => ({
+          id: t.tx_code,
+          username: t.username,
+          type: t.tx_type,
+          amount: Number(t.amount || 0),
+          method: t.method,
+          ref: t.tx_code,
+          status: t.status,
+          time: new Date(t.created_at).toLocaleString('id-ID')
+        }));
+        localStorage.setItem(STORAGE_KEYS.TX, JSON.stringify(mappedTx));
+      }
+
+      if (Array.isArray(history)) {
+        const mappedHist = history.map(h => ({
+          time: new Date(h.created_at).toLocaleString('id-ID'),
+          username: h.username,
+          game: h.game_name,
+          mode: h.mode || 'normal',
+          bet: Number(h.bet || 0),
+          win: Number(h.win || 0)
+        }));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(mappedHist));
+      }
+
+      if (Array.isArray(settingsRows) && settingsRows[0]) {
+        const s = settingsRows[0];
+        if (s.admin_location) {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_LOC, JSON.stringify({
+            label: s.admin_location,
+            timeZone: s.admin_timezone || 'Asia/Jakarta',
+            offsetLabel: s.admin_offset || 'GMT+7'
+          }));
+          applyAdminLocationUI();
+          updateServerClock();
+        }
+      }
+
+      if (sessionStorage.getItem('upbet200_admin_logged') === 'true' && typeof refreshDashboard === 'function') {
+        refreshDashboard();
+      }
+    } catch (err) {
+      console.warn('Pull data admin dari Supabase gagal:', err.message);
+    }
+  }
+
+  const origSetAdminLocation = window.setAdminLocation;
+  window.setAdminLocation = function (locObj) {
+    if (typeof origSetAdminLocation === 'function') origSetAdminLocation(locObj);
+    sb.sbUpdate('panel_settings', 'id=eq.1', {
+      admin_location: locObj.label,
+      admin_timezone: locObj.timeZone || 'Asia/Jakarta',
+      admin_offset: locObj.offsetLabel || 'GMT+7',
+      updated_at: new Date().toISOString()
+    }).catch(() => {});
+  };
+
+  const origProcessTransaction = window.processTransaction;
+  window.processTransaction = async function (txId, newStatus) {
+    const res = await sb.sbRpc('decide_transaction_rpc', {
+      p_tx_code: txId,
+      p_new_status: newStatus
+    });
+    if (res && res.ok) {
+      await pullAdminFromSupabase();
+      showToast(`Transaksi ${txId} berhasil di-${newStatus}!`);
+      return;
+    }
+    if (typeof origProcessTransaction === 'function') origProcessTransaction(txId, newStatus);
+  };
+
+  const origHandleSendBroadcast = window.handleSendBroadcast;
+  window.handleSendBroadcast = async function (e) {
+    e.preventDefault();
+    const title = document.getElementById('broadcastTitle').value.trim();
+    const msg = document.getElementById('broadcastMsg').value.trim();
+    const text = `📢 [${title.toUpperCase()}] ${msg}`;
+    await sb.sbUpdate('panel_settings', 'id=eq.1', {
+      broadcast_text: text,
+      updated_at: new Date().toISOString()
+    }).catch(() => {});
+    if (typeof origHandleSendBroadcast === 'function') origHandleSendBroadcast(e);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    pullAdminFromSupabase();
+    sb.subscribeRealtime(() => pullAdminFromSupabase());
+  });
+})();
+</script>
+<div id="saldo-display">0</div>
+</body>
+</html>
