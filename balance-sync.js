@@ -1,156 +1,147 @@
-// Simpan sebagai: fulll/balance-sync.js
-(function (window) {
+(function (global) {
   'use strict';
 
+  const BALANCE_KEY = 'virtual_coin_balance';
   const USERS_KEY = 'upbet200_users';
-  const HISTORY_KEY = 'upbet200_game_history';
   const ACTIVE_USER_KEY = 'upbet200_active_user';
-  const syncChannel = ('BroadcastChannel' in window)
+  const SETTINGS_KEY = 'upbet200_settings';
+  const DEFAULT_BALANCE = 1250000;
+
+  const channel = ('BroadcastChannel' in global)
     ? new BroadcastChannel('upbet200_live_sync')
     : null;
 
-  function ensureUsers() {
-    let users = [];
-    try {
-      users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-    } catch {}
-    if (!Array.isArray(users) || users.length === 0) {
-      users = [{
-        username: 'Cendol4d',
-        password: 'password123',
-        fullName: 'I KOMANG KAE',
-        phone: '081234567890',
-        ip: '114.122.100.146',
-        lastActivity: 'Hari Ini',
-        paymentAccount: 'DANA - 081234567890 - I KOMANG KAE',
-        status: 'Active',
-        balance: 1500000,
-        winrateMode: 'gacor',
-        winratePct: 98
-      }];
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-    return users;
+  function toSafeInt(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num < 0) return 0;
+    return Math.floor(num);
   }
 
-  function getActiveUsername() {
-    const users = ensureUsers();
-    const saved = localStorage.getItem(ACTIVE_USER_KEY);
-    if (saved && users.some(u => u.username.toLowerCase() === saved.toLowerCase())) {
-      return saved;
+  function syncUserRecordBalance(amount) {
+    try {
+      const activeUser = global.localStorage.getItem(ACTIVE_USER_KEY);
+      if (!activeUser) return;
+
+      const rawUsers = global.localStorage.getItem(USERS_KEY);
+      if (!rawUsers) return;
+
+      const parsed = JSON.parse(rawUsers);
+
+      // Dukungan jika upbet200_users berbentuk object map { username: { balance } }
+      if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
+        if (parsed[activeUser]) {
+          parsed[activeUser].balance = amount;
+          global.localStorage.setItem(USERS_KEY, JSON.stringify(parsed));
+        }
+        return;
+      }
+
+      // Dukungan jika upbet200_users berbentuk array [{ username, balance }]
+      if (Array.isArray(parsed)) {
+        const idx = parsed.findIndex(
+          (u) => u && String(u.username || '').toLowerCase() === String(activeUser).toLowerCase()
+        );
+        if (idx !== -1) {
+          parsed[idx].balance = amount;
+          global.localStorage.setItem(USERS_KEY, JSON.stringify(parsed));
+        }
+      }
+    } catch (_) {
+      // Abaikan error parsing jika struktur berbeda
     }
-    const firstUser = users[0].username;
-    localStorage.setItem(ACTIVE_USER_KEY, firstUser);
-    return firstUser;
   }
 
   function broadcastUpdate(type, detail = {}) {
-    window.dispatchEvent(new Event('balanceUpdated'));
-    if (syncChannel) {
+    try {
+      const settings = JSON.parse(global.localStorage.getItem(SETTINGS_KEY) || '{}');
+      settings.lastPlayerSync = Date.now();
+      global.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch (_) {}
+
+    if (channel) {
       try {
-        syncChannel.postMessage({ source: 'player', type, detail, timestamp: Date.now() });
-      } catch {}
+        channel.postMessage({
+          source: 'player',
+          type,
+          detail,
+          timestamp: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    global.dispatchEvent(
+      new CustomEvent('balanceUpdated', {
+        detail: { balance: getBalance(), type, ...detail }
+      })
+    );
+  }
+
+  function getBalance() {
+    try {
+      const raw = global.localStorage.getItem(BALANCE_KEY);
+      if (raw === null || raw === '') {
+        global.localStorage.setItem(BALANCE_KEY, String(DEFAULT_BALANCE));
+        return DEFAULT_BALANCE;
+      }
+      return toSafeInt(raw);
+    } catch (_) {
+      return DEFAULT_BALANCE;
     }
   }
 
-  const GameSync = {
-    getActiveUser() {
-      const users = ensureUsers();
-      const uname = getActiveUsername();
-      return users.find(u => u.username.toLowerCase() === uname.toLowerCase()) || users[0];
-    },
+  function setExactBalance(amount) {
+    const safeVal = toSafeInt(amount);
+    try {
+      global.localStorage.setItem(BALANCE_KEY, String(safeVal));
+      syncUserRecordBalance(safeVal);
+    } catch (_) {}
+    broadcastUpdate('balance_set', { balance: safeVal });
+    return safeVal;
+  }
 
-    getBalance() {
-      const user = this.getActiveUser();
-      return Number(user.balance || 0);
-    },
+  function addBalance(delta) {
+    const nextVal = toSafeInt(getBalance() + Number(delta || 0));
+    return setExactBalance(nextVal);
+  }
 
-    updateBalance(amount, note = 'Game Spin', meta = {}) {
-      const users = ensureUsers();
-      const uname = getActiveUsername();
-      const idx = users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
-      if (idx === -1) return 0;
+  function subtractBalance(delta) {
+    const nextVal = toSafeInt(getBalance() - Number(delta || 0));
+    return setExactBalance(nextVal);
+  }
 
-      const delta = Number(amount || 0);
-      users[idx].balance = Math.max(0, Number(users[idx].balance || 0) + delta);
-      users[idx].lastActivity = new Date().toLocaleString('id-ID');
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
-      // Catat ke riwayat agar muncul di Admin Panel -> History All Player
-      let history = [];
-      try {
-        history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      } catch {}
-      if (!Array.isArray(history)) history = [];
-
-      history.unshift({
-        time: new Date().toLocaleTimeString('id-ID'),
-        username: users[idx].username,
-        game: meta.game || note,
-        mode: users[idx].winrateMode || 'normal',
-        bet: delta < 0 ? Math.abs(delta) : (meta.bet || 0),
-        win: delta > 0 ? delta : 0,
-        amount: delta,
-        note: note
-      });
-      if (history.length > 100) history.pop();
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-
-      broadcastUpdate('game_spin_recorded', {
-        username: users[idx].username,
-        game: meta.game || note,
-        balance: users[idx].balance
-      });
-      return users[idx].balance;
-    },
-
-    setExactBalance(newBalance) {
-      const users = ensureUsers();
-      const uname = getActiveUsername();
-      const idx = users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
-      if (idx === -1) return 0;
-      users[idx].balance = Math.max(0, Number(newBalance || 0));
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      broadcastUpdate('balance_set', { balance: users[idx].balance });
-      return users[idx].balance;
-    },
-
-    getData() {
-      let history = [];
-      try {
-        history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      } catch {}
-      const user = this.getActiveUser();
-      return {
-        username: user.username,
-        balance: Number(user.balance || 0),
-        history: Array.isArray(history) ? history : []
-      };
-    },
-
-    saveData(data) {
-      if (data && typeof data.balance === 'number') {
-        this.setExactBalance(data.balance);
-      }
-      if (data && Array.isArray(data.history)) {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(data.history));
-      }
-      broadcastUpdate('data_saved');
-    }
-  };
-
-  // Dengarkan perubahan real-time dari Admin Panel atau Tab lain
-  window.addEventListener('storage', (e) => {
-    if (e.key === USERS_KEY || e.key === HISTORY_KEY || e.key === ACTIVE_USER_KEY) {
-      window.dispatchEvent(new Event('balanceUpdated'));
+  // Dengarkan perubahan saldo/status dari tab lain atau Admin Panel
+  global.addEventListener('storage', (e) => {
+    if (e.key === BALANCE_KEY || e.key === USERS_KEY || e.key === SETTINGS_KEY) {
+      global.dispatchEvent(
+        new CustomEvent('balanceUpdated', {
+          detail: { balance: getBalance(), key: e.key }
+        })
+      );
     }
   });
 
-  if (syncChannel) {
-    syncChannel.onmessage = () => {
-      window.dispatchEvent(new Event('balanceUpdated'));
+  if (channel) {
+    channel.onmessage = (event) => {
+      const msg = event.data;
+      if (!msg || msg.source === 'player') return;
+      global.dispatchEvent(
+        new CustomEvent('balanceUpdated', {
+          detail: { balance: getBalance(), remoteType: msg.type, detail: msg.detail }
+        })
+      );
     };
   }
 
-  window.GameSync = GameSync;
+  // Pastikan key saldo tersedia saat script dimuat
+  if (global.localStorage.getItem(BALANCE_KEY) === null) {
+    global.localStorage.setItem(BALANCE_KEY, String(DEFAULT_BALANCE));
+  }
+
+  global.GameSync = {
+    getBalance,
+    setExactBalance,
+    addBalance,
+    subtractBalance,
+    broadcastUpdate
+  };
 })(window);
