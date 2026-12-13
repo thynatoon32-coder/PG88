@@ -30,6 +30,280 @@
             window.location.href = isDist ? '../../index.html' : '../index.html';
         }
     </script>
-</body>
+    <script src="./supabase-client.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-client.js"></script>
+<script>
+  (function () {
+    'use strict';
 
+    const BALANCE_KEY = 'virtual_coin_balance';
+    const USERS_KEY = 'upbet200_users';
+    const ACTIVE_USER_KEY = 'upbet200_active_user';
+    const HISTORY_KEY = 'upbet200_game_history';
+    const CHANNEL_NAME = 'upbet200_live_sync';
+
+    const liveChannel = ('BroadcastChannel' in window)
+      ? new BroadcastChannel(CHANNEL_NAME)
+      : null;
+
+    function parseAmount(value) {
+      if (typeof value === 'number') {
+        return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+      }
+      if (value === null || value === undefined) return 0;
+      const raw = String(value).trim();
+      if (!raw) return 0;
+
+      // Potong desimal ".00" jika formatnya seperti "1,530,100.00"
+      const withoutCents = raw.replace(/\.\d{1,2}$/, '');
+      const digitsOnly = withoutCents.replace(/[^\d]/g, '');
+      const num = Number(digitsOnly);
+      return Number.isFinite(num) && num >= 0 ? Math.floor(num) : 0;
+    }
+
+    function getActiveUsername() {
+      const raw = localStorage.getItem(ACTIVE_USER_KEY);
+      if (!raw) return 'Player';
+      const trimmed = String(raw).trim();
+      if (!trimmed) return 'Player';
+
+      if (trimmed.startsWith('{') || trimmed.startsWith('"')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
+          if (parsed && typeof parsed === 'object') {
+            const name = String(parsed.username || parsed.user || parsed.name || '').trim();
+            if (name) return name;
+          }
+        } catch (_) {}
+      }
+
+      return trimmed.replace(/^"+|"+$/g, '') || 'Player';
+    }
+
+    function getCurrentBalance() {
+      const fromStorage = parseAmount(localStorage.getItem(BALANCE_KEY));
+      if (localStorage.getItem(BALANCE_KEY) !== null) return fromStorage;
+
+      if (window.GameSync && typeof window.GameSync.getBalance === 'function') {
+        return parseAmount(window.GameSync.getBalance());
+      }
+
+      const username = getActiveUsername();
+      try {
+        const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+        if (Array.isArray(users)) {
+          const found = users.find(
+            u => String(u.username || '').toLowerCase() === username.toLowerCase()
+          );
+          if (found && found.balance !== undefined) {
+            return parseAmount(found.balance);
+          }
+        }
+      } catch (_) {}
+
+      return 1250000;
+    }
+
+    function syncUsersStorage(username, saldoBaru) {
+      if (!username || username.toLowerCase() === 'player') return;
+      try {
+        const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+        if (!Array.isArray(users)) return;
+        const idx = users.findIndex(
+          u => String(u.username || '').toLowerCase() === username.toLowerCase()
+        );
+        if (idx !== -1) {
+          users[idx] = {
+            ...users[idx],
+            balance: saldoBaru,
+            lastActivity: 'Main Game'
+          };
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+      } catch (_) {}
+    }
+
+    function emitBalanceEvents(username, saldoBaru, extraDetail = {}) {
+      const detail = {
+        username,
+        balance: saldoBaru,
+        saldoBaru,
+        source: 'game',
+        ...extraDetail
+      };
+
+      try {
+        window.dispatchEvent(new CustomEvent('balanceUpdated', { detail }));
+      } catch (_) {
+        window.dispatchEvent(new Event('balanceUpdated'));
+      }
+
+      if (liveChannel) {
+        try {
+          liveChannel.postMessage({
+            source: 'game',
+            type: 'balance_updated',
+            detail,
+            timestamp: Date.now()
+          });
+        } catch (_) {}
+      }
+    }
+
+    async function pushBalanceToSupabase(username, saldoBaru) {
+      const sb = window.UpbetSupabase;
+      if (!sb || !sb.isConfigured() || !username || username.toLowerCase() === 'player') {
+        return;
+      }
+
+      try {
+        await sb.sbUpdate(
+          'profiles',
+          `username=eq.${encodeURIComponent(username)}`,
+          {
+            balance: saldoBaru,
+            last_activity: 'Main Game'
+          }
+        );
+      } catch (_) {}
+    }
+
+    function setSaldoGame(nilaiBaru, meta = {}) {
+      const saldoBaru = parseAmount(nilaiBaru);
+      const username = meta.username || getActiveUsername();
+
+      // 1. Simpan ke localStorage virtual_coin_balance
+      localStorage.setItem(BALANCE_KEY, String(saldoBaru));
+
+      // 2. Sinkronkan ke GameSync & upbet200_users bila tersedia
+      if (window.GameSync && typeof window.GameSync.setBalance === 'function') {
+        try {
+          window.GameSync.setBalance(saldoBaru);
+        } catch (_) {}
+      }
+      syncUsersStorage(username, saldoBaru);
+
+      // 3. Picu event balanceUpdated & BroadcastChannel upbet200_live_sync
+      emitBalanceEvents(username, saldoBaru, meta);
+
+      // 4. Update ke tabel profiles di Supabase
+      pushBalanceToSupabase(username, saldoBaru);
+
+      return saldoBaru;
+    }
+
+    async function catatPutaranGame({
+      gameName = 'Slot Game',
+      mode = 'normal',
+      bet = 0,
+      win = 0,
+      saldoBaru = null
+    } = {}) {
+      const username = getActiveUsername();
+      const cleanBet = parseAmount(bet);
+      const cleanWin = parseAmount(win);
+      const prevBal = getCurrentBalance();
+
+      const nextBal = (saldoBaru !== null && saldoBaru !== undefined)
+        ? parseAmount(saldoBaru)
+        : Math.max(0, prevBal - cleanBet + cleanWin);
+
+      setSaldoGame(nextBal, {
+        username,
+        gameName,
+        mode,
+        bet: cleanBet,
+        win: cleanWin
+      });
+
+      const historyEntry = {
+        time: new Date().toLocaleString('id-ID'),
+        username,
+        game: gameName,
+        mode,
+        bet: cleanBet,
+        win: cleanWin
+      };
+
+      try {
+        const currentHist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        const nextHist = Array.isArray(currentHist)
+          ? [historyEntry, ...currentHist].slice(0, 200)
+          : [historyEntry];
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(nextHist));
+      } catch (_) {}
+
+      const sb = window.UpbetSupabase;
+      if (sb && sb.isConfigured()) {
+        try {
+          await sb.sbRpc('record_game_history_rpc', {
+            p_username: username,
+            p_game_name: gameName,
+            p_mode: mode,
+            p_bet: cleanBet,
+            p_win: cleanWin
+          });
+        } catch (_) {}
+      }
+
+      if (liveChannel) {
+        try {
+          liveChannel.postMessage({
+            source: 'game',
+            type: 'game_spin_recorded',
+            detail: {
+              ...historyEntry,
+              balance: nextBal
+            },
+            timestamp: Date.now()
+          });
+        } catch (_) {}
+      }
+
+      return nextBal;
+    }
+
+    // Dengarkan perubahan saldo dari lobby / admin
+    if (liveChannel) {
+      liveChannel.addEventListener('message', (event) => {
+        const msg = event && event.data;
+        if (!msg || msg.source === 'game') return;
+        if (
+          msg.type === 'balance_updated' ||
+          msg.type === 'admin_balance_updated' ||
+          msg.type === 'transaction_decided'
+        ) {
+          const incomingBal = msg.detail && msg.detail.balance !== undefined
+            ? parseAmount(msg.detail.balance)
+            : null;
+          if (incomingBal !== null && incomingBal !== getCurrentBalance()) {
+            localStorage.setItem(BALANCE_KEY, String(incomingBal));
+            syncUsersStorage(getActiveUsername(), incomingBal);
+            window.dispatchEvent(new CustomEvent('balanceUpdated', {
+              detail: { balance: incomingBal, source: msg.source }
+            }));
+          }
+        }
+      });
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === BALANCE_KEY && e.newValue !== null) {
+        const incomingBal = parseAmount(e.newValue);
+        window.dispatchEvent(new CustomEvent('balanceUpdated', {
+          detail: { balance: incomingBal, source: 'storage' }
+        }));
+      }
+    });
+
+    window.PG88GameSync = {
+      getBalance: getCurrentBalance,
+      setBalance: setSaldoGame,
+      recordSpin: catatPutaranGame
+    };
+  })();
+</script>
+</body>
 </html>
