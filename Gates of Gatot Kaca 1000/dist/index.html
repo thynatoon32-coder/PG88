@@ -38,10 +38,10 @@
     'use strict';
 
     const BALANCE_KEY = 'virtual_coin_balance';
-    const USERS_KEY = 'upbet200_users';
-    const ACTIVE_USER_KEY = 'upbet200_active_user';
-    const HISTORY_KEY = 'upbet200_game_history';
-    const CHANNEL_NAME = 'upbet200_live_sync';
+    const USERS_KEY = 'pg88_users';
+    const ACTIVE_USER_KEY = 'pg88_active_user';
+    const HISTORY_KEY = 'pg88_game_history';
+    const CHANNEL_NAME = 'pg88_live_sync';
 
     const liveChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel(CHANNEL_NAME)
@@ -177,7 +177,7 @@
       // 1. Simpan ke localStorage virtual_coin_balance
       localStorage.setItem(BALANCE_KEY, String(saldoBaru));
 
-      // 2. Sinkronkan ke GameSync & upbet200_users bila tersedia
+      // 2. Sinkronkan ke GameSync & pg88_users bila tersedia
       if (window.GameSync && typeof window.GameSync.setBalance === 'function') {
         try {
           window.GameSync.setBalance(saldoBaru);
@@ -185,7 +185,7 @@
       }
       syncUsersStorage(username, saldoBaru);
 
-      // 3. Picu event balanceUpdated & BroadcastChannel upbet200_live_sync
+      // 3. Picu event balanceUpdated & BroadcastChannel pg88_live_sync
       emitBalanceEvents(username, saldoBaru, meta);
 
       // 4. Update ke tabel profiles di Supabase
