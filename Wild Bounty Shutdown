@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Duel Emas - Simulasi Slot Saloon</title>
+  <style>
+    :root {
+      --bg-dark: #0f0a06;
+      --wood-dark: #1e1208;
+      --wood-mid: #2c1a0c;
+      --wood-light: #422813;
+      --wood-border: #5a371a;
+      --gold-bright: #ffd452;
+      --gold-deep: #c48b18;
+      --gold-glow: #ffea85;
+      --amber: #f59e0b;
+      --red: #dc2626;
+      --green: #16a34a;
+      --cream: #fbf5e6;
+      --text-muted: #d4b896;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      background: #000;
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #stage-container {
+      position: relative;
+      width: 1416px;
+      height: 720px;
+      flex-shrink: 0;
+      transform-origin: center center;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 30%, #2f190a 0%, #140a04 70%, #080402 100%);
+      border: 4px solid var(--wood-border);
+      box-shadow: inset 0 0 120px rgba(0,0,0,0.8), 0 10px 40px rgba(0,0,0,0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Plakat Pengganda Atas */
+    .multiplier-bar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      background: linear-gradient(180deg, #2b180a, #150a04);
+      padding: 6px 18px;
+      border-radius: 30px;
+      border: 2px solid var(--gold-deep);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      z-index: 10;
+    }
+
+    .mult-node {
+      font-weight: 800;
+      font-size: 17px;
+      color: #8c6a47;
+      padding: 3px 10px;
+      border-radius: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .mult-node.active {
+      color: #000;
+      background: linear-gradient(180deg, var(--gold-glow), var(--gold-deep));
+      box-shadow: 0 0 14px var(--gold-bright);
+      transform: scale(1.18);
+    }
+
+    /* Papan Gulungan 6 Kolom (3-4-5-5-4-3) */
+    .board-container {
+      position: absolute;
+      top: 72px;
+      left: 280px;
+      width: 856px;
+      height: 480px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 5, 2, 0.65);
+      padding: 10px;
+      border-radius: 14px;
+      border: 3px solid var(--wood-border);
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
+    }
+
+    .reel-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #1b0e06, #24140a 50%, #1b0e06);
+      border-radius: 10px;
+      border: 2px solid #3d2411;
+      padding: 4px 2px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+    }
+
+    .cell {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .cell.gold-frame {
+      border: 2.5px solid var(--gold-bright);
+      box-shadow: 0 0 10px rgba(255, 212, 82, 0.45);
+      background: radial-gradient(circle, rgba(255, 212, 82, 0.15) 0%, transparent 80%);
+    }
+
+    .cell.winning {
+      animation: cellWin 0.6s infinite alternate;
+    }
+
+    @keyframes cellWin {
+      0% { transform: scale(1); filter: brightness(1); }
+      100% { transform: scale(1.08); filter: brightness(1.4) drop-shadow(0 0 8px var(--gold-bright)); }
+    }
+
+    .symbol-svg {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.7));
+    }
+
+    /* Kotak Info Samping Kiri */
+    .left-panel {
+      position: absolute;
+      top: 72px;
+      left: 24px;
+      width: 240px;
+      height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card {
+      background: linear-gradient(180deg, #24140a, #150a04);
+      border: 2px solid var(--wood-border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+
+    .buy-card {
+      cursor: pointer;
+      border-color: var(--amber);
+      background: linear-gradient(180deg, #381e0c, #1f0f04);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .buy-card:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .buy-card:active { transform: scale(0.98); }
+
+    .banner-text {
+      font-size: 13px;
+      color: var(--gold-glow);
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    /* Kotak Samping Kanan (Riwayat & Rebet) */
+    .right-panel {
+      position: absolute;
+      top: 72px;
+      right: 24px;
+      width: 240px;
+      height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .history-item {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid #3d2411;
+      padding: 8px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-rebet {
+      background: linear-gradient(180deg, #1e823b, #115725);
+      border: 2px solid #2ecc71;
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      transition: all 0.15s;
+    }
+    .btn-rebet:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+    }
+    .btn-rebet:not(:disabled):active { transform: scale(0.96); }
+
+    /* Bilah Kontrol Bawah */
+    .bottom-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 24px;
+      right: 24px;
+      height: 110px;
+      background: linear-gradient(180deg, #2b180a, #160b04);
+      border: 3px solid var(--wood-border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      box-shadow: 0 -4px 25px rgba(0,0,0,0.7);
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      color: var(--gold-bright);
+      font-weight: 900;
+    }
+
+    .bet-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-stepper {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #442712, #211106);
+      border: 2px solid var(--gold-deep);
+      color: var(--gold-bright);
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    }
+    .btn-stepper:active { transform: scale(0.92); }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-toggle {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #24140a;
+      border: 2px solid #4a2d16;
+      color: #9c7b5a;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-toggle.active {
+      color: #000;
+      background: linear-gradient(180deg, var(--gold-glow), var(--gold-deep));
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 10px rgba(255, 212, 82, 0.4);
+    }
+
+    .btn-spin {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe375 0%, #d4931a 60%, #875704 100%);
+      border: 3px solid #fff;
+      color: #3f2203;
+      font-weight: 900;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 212, 82, 0.6), inset 0 2px 4px rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+    }
+    .btn-spin:active { transform: scale(0.92); }
+    .btn-spin.spinning {
+      background: radial-gradient(circle, #f87171, #dc2626);
+      color: #fff;
+      border-color: #fca5a5;
+      font-size: 16px;
+    }
+
+    .btn-menu {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 32px;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    /* Popup Modal Universal */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .overlay.open { display: flex; }
+
+    .modal-box {
+      width: 580px;
+      max-height: 85%;
+      background: linear-gradient(180deg, #2b180a, #180b04);
+      border: 3px solid var(--gold-deep);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      color: var(--gold-bright);
+      text-align: center;
+      margin-bottom: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .btn-close-modal {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .rule-card {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid #4a2d16;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .rule-card b { color: var(--gold-bright); }
+
+    .btn-buy-confirm {
+      width: 100%;
+      padding: 16px;
+      margin-top: 18px;
+      background: linear-gradient(180deg, #1e823b, #115725);
+      border: 2px solid #2ecc71;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .tap-hint {
+      position: absolute;
+      bottom: 126px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(212, 184, 150, 0.55);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage-container">
+    <div class="stage" id="game-stage">
+      
+      <!-- Pengganda Atas -->
+      <div class="multiplier-bar" id="mult-bar">
+        <span class="mult-node active" data-mult="1">x1</span>
+        <span class="mult-node" data-mult="2">x2</span>
+        <span class="mult-node" data-mult="4">x4</span>
+        <span class="mult-node" data-mult="8">x8</span>
+        <span class="mult-node" data-mult="16">x16</span>
+        <span class="mult-node" data-mult="32">x32</span>
+        <span class="mult-node" data-mult="64">x64</span>
+        <span class="mult-node" data-mult="128">x128</span>
+        <span class="mult-node" data-mult="256">x256</span>
+        <span class="mult-node" data-mult="512">x512</span>
+        <span class="mult-node" data-mult="1024">x1024</span>
+      </div>
+
+      <!-- Panel Kiri -->
+      <div class="left-panel">
+        <div class="panel-card buy-card" id="btn-open-buy">
+          <div style="font-size: 12px; color: var(--amber); font-weight:800;">FITUR BONUS</div>
+          <div style="font-size: 18px; font-weight:900; color:var(--gold-bright); margin: 4px 0;">BELI FREE SPINS</div>
+          <div style="font-size: 16px; font-weight:800;" id="buy-price-text">Rp18.000</div>
+        </div>
+
+        <div class="panel-card" style="flex: 1; display:flex; flex-direction:column; justify-content:center;">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">STATUS PERMAINAN</div>
+          <div id="free-spin-status" style="font-size:20px; font-weight:900; color:var(--gold-bright); display:none;">
+            FREE SPIN <span id="fs-count">10</span>/<span id="fs-total">10</span>
+          </div>
+          <div class="banner-text" id="status-banner">
+            3 ATAU LEBIH SIMBOL SCATTER MENGAKTIFKAN 10+ PUTARAN GRATIS
+          </div>
+        </div>
+      </div>
+
+      <!-- Gulungan Utama (3-4-5-5-4-3) -->
+      <div class="board-container" id="board">
+        <!-- 6 Kolom diisi dinamis via JS -->
+      </div>
+
+      <!-- Panel Kanan (Riwayat & Rebet) -->
+      <div class="right-panel">
+        <div class="panel-card" style="flex: 1; display:flex; flex-direction:column;">
+          <div style="font-size:13px; font-weight:800; color:var(--text-muted); margin-bottom:10px;">RIWAYAT MENANG</div>
+          <div class="history-list" id="win-history">
+            <div style="font-size:13px; color:#8c6a47; margin:auto;">Belum ada kemenangan</div>
+          </div>
+        </div>
+        <button type="button" class="btn-rebet" id="btn-rebet" disabled>REBET TARUHAN</button>
+      </div>
+
+      <div class="tap-hint">Ketuk layar panggung: Putar saat diam • Hentikan cepat saat berputar</div>
+
+      <!-- Bilah Kontrol Bawah -->
+      <div class="bottom-bar">
+        <div class="stat-block">
+          <span class="stat-label">SALDO SIMULASI</span>
+          <span class="stat-val" id="val-balance">Rp100.000</span>
+        </div>
+
+        <div class="bet-controls">
+          <button type="button" class="btn-stepper" id="btn-bet-minus">−</button>
+          <div class="stat-block" style="text-align: center; min-width: 110px;">
+            <span class="stat-label">TARUHAN</span>
+            <span class="stat-val" id="val-bet">240</span>
+          </div>
+          <button type="button" class="btn-stepper" id="btn-bet-plus">+</button>
+        </div>
+
+        <div class="stat-block" style="text-align: center; min-width: 140px;">
+          <span class="stat-label">KEMENANGAN</span>
+          <span class="stat-val" id="val-win" style="color: #4ade80;">Rp0</span>
+        </div>
+
+        <div class="action-group">
+          <button type="button" class="btn-toggle" id="btn-turbo">TURBO</button>
+          <button type="button" class="btn-toggle" id="btn-auto">AUTO</button>
+          <button type="button" class="btn-spin" id="btn-spin">PUTAR</button>
+          <button type="button" class="btn-menu" id="btn-menu">☰</button>
+        </div>
+      </div>
+
+      <!-- Popup Beli Free Spins -->
+      <div class="overlay" id="modal-buy">
+        <div class="modal-box" style="text-align: center;">
+          <button type="button" class="btn-close-modal" data-close="modal-buy">✕</button>
+          <div class="modal-title">BELI FREE SPINS</div>
+          <p style="color:var(--text-muted); margin-bottom:18px;">
+            Mulai mode 10 Putaran Gratis secara instan dengan Pengganda awal x8 dan peluang memicu putaran tambahan!
+          </p>
+          <div style="font-size:32px; font-weight:900; color:var(--gold-bright); margin-bottom:8px;" id="modal-buy-price">
+            Rp18.000
+          </div>
+          <button type="button" class="btn-buy-confirm" id="btn-confirm-buy">BELI SEKARANG</button>
+        </div>
+      </div>
+
+      <!-- Popup Aturan Permainan -->
+      <div class="overlay" id="modal-rules">
+        <div class="modal-box">
+          <button type="button" class="btn-close-modal" data-close="modal-rules">✕</button>
+          <div class="modal-title">ATURAN PERMAINAN</div>
+          <div class="rules-grid">
+            <div class="rule-card">
+              <b>Format Gulungan</b><br>
+              Pola 3-4-5-5-4-3 dengan sistem Ways-to-Win. Menang dihitung dari kiri ke kanan pada gulungan berurutan.
+            </div>
+            <div class="rule-card">
+              <b>Runtuhan Kaskade</b><br>
+              Simbol pemenang meledak dan simbol di atasnya runtuh ke bawah untuk memberi peluang menang berkali-kali.
+            </div>
+            <div class="rule-card">
+              <b>Pengganda Kemenangan</b><br>
+              Setiap kaskade kemenangan menggandakan nilai pengganda (x1 → x2 → x4 ... hingga x1024).
+            </div>
+            <div class="rule-card">
+              <b>Simbol Berbingkai Emas</b><br>
+              Simbol berbingkai emas di gulungan 3 & 4 yang menang akan berubah menjadi <b>WILD</b> pada kaskade berikutnya!
+            </div>
+            <div class="rule-card">
+              <b>Mode Free Spins</b><br>
+              3 Scatter memicu 10 Free Spins. Pengganda dimulai dari <b>x8</b> dan bertambah setiap kemenangan.
+            </div>
+            <div class="rule-card">
+              <b>Fitur REBET & Ketuk</b><br>
+              Tombol REBET mengembalikan taruhan terakhir. Ketuk layar saat berputar untuk langsung menghentikannya.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popup Menu -->
+      <div class="overlay" id="modal-menu">
+        <div class="modal-box" style="max-width: 400px; text-align: center;">
+          <button type="button" class="btn-close-modal" data-close="modal-menu">✕</button>
+          <div class="modal-title">MENU</div>
+          <button type="button" class="btn-buy-confirm" id="btn-open-rules" style="margin-bottom:12px; background:#3d2411;">Aturan Permainan</button>
+          <button type="button" class="btn-buy-confirm" id="btn-refill" style="background:#1e823b;">Isi Ulang Saldo Rp100.000</button>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:16px;">
+            Permainan ini adalah simulasi koin mainan semata. Tidak ada uang sungguhan yang digunakan maupun dimenangkan.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* Logika Permainan Duel Emas Mandiri */
+    const REEL_ROWS = [3, 4, 5, 5, 4, 3];
+    const MULTIPLIERS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+    const BETS = [40, 80, 120, 160, 200, 240, 280, 320, 360, 400];
+
+    const SYMBOLS = [
+      { id: "bandit", name: "Bandit", pays: [0,0,30,40,50,100], color: "#ef4444" },
+      { id: "gun", name: "Pistol", pays: [0,0,20,25,30,50], color: "#f97316" },
+      { id: "hat", name: "Topi Koboi", pays: [0,0,10,15,20,30], color: "#eab308" },
+      { id: "whiskey", name: "Wiski", pays: [0,0,8,10,12,20], color: "#a855f7" },
+      { id: "A", name: "A", pays: [0,0,5,8,10,15], color: "#facc15" },
+      { id: "K", name: "K", pays: [0,0,4,6,8,12], color: "#f87171" },
+      { id: "Q", name: "Q", pays: [0,0,3,5,6,10], color: "#4ade80" },
+      { id: "J", name: "J", pays: [0,0,2,3,5,8], color: "#60a5fa" },
+      { id: "wild", name: "WILD", pays: [0,0,0,0,0,0], color: "#ffd452" },
+      { id: "scatter", name: "SCATTER", pays: [0,0,0,0,0,0], color: "#38bdf8" }
+    ];
+
+    function getSymbolSVG(symId) {
+      if (symId === "WILD") {
+        return `<svg viewBox="0 0 100 100" class="symbol-svg"><circle cx="50" cy="50" r="44" fill="url(#g-wild)" stroke="#fff" stroke-width="3"/><text x="50" y="58" text-anchor="middle" font-weight="900" font-size="22" fill="#3f2203" font-family="Impact, sans-serif">WILD</text><defs><radialGradient id="g-wild"><stop offset="0%" stop-color="#fff4a3"/><stop offset="100%" stop-color="#d4931a"/></radialGradient></defs></svg>`;
+      }
+      if (symId === "SCATTER") {
+        return `<svg viewBox="0 0 100 100" class="symbol-svg"><polygon points="50,5 64,36 98,36 70,57 81,91 50,70 19,91 30,57 2,36 36,36" fill="#ffd452" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="50" r="22" fill="#dc2626"/><text x="50" y="56" text-anchor="middle" font-weight="900" font-size="11" fill="#fff" font-family="sans-serif">SCATTER</text></svg>`;
+      }
+      if (symId === "bandit") {
+        return `<svg viewBox="0 0 100 100" class="symbol-svg"><ellipse cx="50" cy="40" rx="30" ry="12" fill="#5c2c16"/><path d="M30 40 Q50 15 70 40 Z" fill="#3b1908"/><circle cx="50" cy="56" r="18" fill="#fcd34d"/><rect x="36" y="52" width="28" height="12" rx="4" fill="#1e293b"/><circle cx="44" cy="58" r="2.5" fill="#fff"/><circle cx="56" cy="58" r="2.5" fill="#fff"/><polygon points="34,66 66,66 50,86" fill="#dc2626"/></svg>`;
+      }
+      if (symId === "gun") {
+        return `<svg viewBox="0 0 100 100" class="symbol-svg"><rect x="25" y="40" width="50" height="14" rx="3" fill="#64748b"/><rect x="20" y="44" width="18" height="26" rx="3" transform="rotate(20 20 44)" fill="#78350f"/><circle cx="46" cy="47" r="9" fill="#334155" stroke="#94a3b8" stroke-width="2"/><circle cx="75" cy="47" r="3.5" fill="#f59e0b"/></svg>`;
+      }
+      if (symId === "hat") {
+        return `<svg viewBox="0 0 100 100" class="symbol-svg"><path d="M15 65 Q50 50 85 65 Q50 60 15 65 Z" fill="#78350f"/><path d="M30 60 Q32 25 50 25 Q68 25 70 60 Z" fill="#92400e"/><rect x="31" y="52" width="38" height="6" fill="#f59e0b"/></svg>`;
+      }
+      if (symId === "whiskey") {
+        return `<svg viewBox="0 0 100 100" class="symbol-svg"><rect x="42" y="18" width="16" height="16" fill="#78350f"/><rect x="32" y="34" width="36" height="48" rx="6" fill="#b45309" stroke="#d97706" stroke-width="2"/><rect x="36" y="46" width="28" height="22" fill="#fef3c7"/><text x="50" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#78350f">XXX</text></svg>`;
+      }
+      const sym = SYMBOLS.find(s => s.id === symId);
+      const color = sym ? sym.color : "#fff";
+      return `<svg viewBox="0 0 100 100" class="symbol-svg"><text x="50" y="72" text-anchor="middle" font-weight="900" font-size="64" fill="${color}" stroke="#1e1208" stroke-width="5" font-family="Impact, Arial Black, sans-serif">${symId}</text></svg>`;
+    }
+
+    /* State Game */
+    let balance = 100000;
+    let betIndex = 5; // Default 240
+    let lastPaidBet = 240;
+    let isSpinning = false;
+    let isAuto = false;
+    let isTurbo = false;
+    let quickStopRequested = false;
+    let multIndex = 0;
+    let freeSpinsLeft = 0;
+    let freeSpinsTotal = 0;
+    let winHistory = [];
+
+    // Board matrix: board[col][row]
+    let board = [];
+
+    function currentBet() {
+      return BETS[betIndex];
+    }
+
+    function initBoard() {
+      board = [];
+      for (let c = 0; c < 6; c++) {
+        const col = [];
+        for (let r = 0; r < REEL_ROWS[c]; r++) {
+          col.push({
+            id: randomSymbolId(false),
+            isGold: (c === 2 || c === 3) && Math.random() < 0.16
+          });
+        }
+        board.push(col);
+      }
+      renderBoard();
+    }
+
+    function randomSymbolId(includeSpecial = true) {
+      if (includeSpecial && Math.random() < 0.035) return "SCATTER";
+      if (includeSpecial && Math.random() < 0.05) return "WILD";
+      const weights = [
+        { id: "bandit", w: 5 }, { id: "gun", w: 7 }, { id: "hat", w: 10 }, { id: "whiskey", w: 12 },
+        { id: "A", w: 18 }, { id: "K", w: 20 }, { id: "Q", w: 22 }, { id: "J", w: 24 }
+      ];
+      const total = weights.reduce((acc, x) => acc + x.w, 0);
+      let r = Math.random() * total;
+      for (const item of weights) {
+        if (r < item.w) return item.id;
+        r -= item.w;
+      }
+      return "J";
+    }
+
+    function renderBoard(winningCoords = []) {
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+      for (let c = 0; c < 6; c++) {
+        const colEl = document.createElement("div");
+        colEl.className = "reel-col";
+        for (let r = 0; r < REEL_ROWS[c]; r++) {
+          const item = board[c][r];
+          const cellEl = document.createElement("div");
+          cellEl.className = "cell" + (item.isGold ? " gold-frame" : "");
+          const isWin = winningCoords.some(pt => pt.c === c && pt.r === r);
+          if (isWin) cellEl.classList.add("winning");
+          cellEl.innerHTML = getSymbolSVG(item.id);
+          colEl.appendChild(cellEl);
+        }
+        boardEl.appendChild(colEl);
+      }
+    }
+
+    function updateMultiplierUI() {
+      const nodes = document.querySelectorAll(".mult-node");
+      nodes.forEach((n, idx) => {
+        if (idx === multIndex) n.classList.add("active");
+        else n.classList.remove("active");
+      });
+    }
+
+    function updateUI() {
+      document.getElementById("val-balance").textContent = "Rp" + balance.toLocaleString("id-ID");
+      document.getElementById("val-bet").textContent = currentBet();
+      document.getElementById("buy-price-text").textContent = "Rp" + (currentBet() * 75).toLocaleString("id-ID");
+      document.getElementById("modal-buy-price").textContent = "Rp" + (currentBet() * 75).toLocaleString("id-ID");
+      
+      const btnRebet = document.getElementById("btn-rebet");
+      btnRebet.disabled = (currentBet() === lastPaidBet) || isSpinning;
+
+      document.getElementById("btn-bet-minus").disabled = isSpinning || (betIndex <= 0);
+      document.getElementById("btn-bet-plus").disabled = isSpinning || (betIndex >= BETS.length - 1);
+      document.getElementById("btn-turbo").classList.toggle("active", isTurbo);
+      document.getElementById("btn-auto").classList.toggle("active", isAuto);
+      
+      const btnSpin = document.getElementById("btn-spin");
+      if (isSpinning) {
+        btnSpin.classList.add("spinning");
+        btnSpin.textContent = isAuto ? "STOP" : "SENTAK";
+      } else {
+        btnSpin.classList.remove("spinning");
+        btnSpin.textContent = "PUTAR";
+      }
+    }
+
+    function sleep(ms) {
+      if (quickStopRequested) return Promise.resolve();
+      return new Promise(res => setTimeout(res, isTurbo ? ms / 2 : ms));
+    }
+
+    /* Evaluasi Kemenangan Ways-To-Win */
+    function evaluateWins() {
+      const candidates = SYMBOLS.filter(s => s.id !== "WILD" && s.id !== "SCATTER").map(s => s.id);
+      let totalPayout = 0;
+      let winningCells = [];
+
+      for (const target of candidates) {
+        let matchCols = 0;
+        let waysPerCol = [];
+        let matchedInCol = [];
+
+        for (let c = 0; c < 6; c++) {
+          let count = 0;
+          let coords = [];
+          for (let r = 0; r < REEL_ROWS[c]; r++) {
+            const id = board[c][r].id;
+            if (id === target || id === "WILD") {
+              count++;
+              coords.push({ c, r });
+            }
+          }
+          if (count > 0) {
+            matchCols++;
+            waysPerCol.push(count);
+            matchedInCol.push(coords);
+          } else {
+            break;
+          }
+        }
+
+        if (matchCols >= 3) {
+          const symInfo = SYMBOLS.find(s => s.id === target);
+          const basePay = symInfo.pays[matchCols - 1] || 0;
+          const ways = waysPerCol.reduce((a, b) => a * b, 1);
+          const winAmount = (basePay * ways * currentBet()) / 20;
+          totalPayout += winAmount;
+          matchedInCol.forEach(list => winningCells.push(...list));
+        }
+      }
+
+      return { totalPayout, winningCells };
+    }
+
+    /* Putaran Utama & Kaskade */
+    async function executeSpin(isBonusTriggered = false) {
+      if (isSpinning) return;
+      
+      if (freeSpinsLeft === 0 && !isBonusTriggered) {
+        if (balance < currentBet()) {
+          alert("Saldo koin Anda tidak mencukupi. Silakan isi ulang melalui Menu!");
+          isAuto = false;
+          updateUI();
+          return;
+        }
+        balance -= currentBet();
+        lastPaidBet = currentBet();
+      }
+
+      isSpinning = true;
+      quickStopRequested = false;
+      document.getElementById("val-win").textContent = "Rp0";
+      multIndex = freeSpinsLeft > 0 ? 3 : 0; // Mulai x8 pada free spin, x1 pada biasa
+      updateMultiplierUI();
+      updateUI();
+
+      // Animasi Putaran Awal
+      for (let step = 0; step < (quickStopRequested ? 2 : 6); step++) {
+        initBoard();
+        await sleep(60);
+      }
+
+      let spinWinTotal = 0;
+      let cascadeCount = 0;
+
+      while (true) {
+        const { totalPayout, winningCells } = evaluateWins();
+        if (totalPayout > 0) {
+          const currentMultiplier = MULTIPLIERS[multIndex];
+          const multipliedWin = totalPayout * currentMultiplier;
+          spinWinTotal += multipliedWin;
+          document.getElementById("val-win").textContent = "Rp" + Math.round(spinWinTotal).toLocaleString("id-ID");
+
+          // Tampilkan sel pemenang
+          renderBoard(winningCells);
+          await sleep(400);
+
+          // Simbol emas jadi Wild, lainnya meledak & runtuh
+          for (let c = 0; c < 6; c++) {
+            const newCol = [];
+            for (let r = 0; r < REEL_ROWS[c]; r++) {
+              const isWin = winningCells.some(pt => pt.c === c && pt.r === r);
+              if (isWin) {
+                if (board[c][r].isGold) {
+                  newCol.push({ id: "WILD", isGold: false });
+                }
+              } else {
+                newCol.push(board[c][r]);
+              }
+            }
+            while (newCol.length < REEL_ROWS[c]) {
+              newCol.unshift({
+                id: randomSymbolId(true),
+                isGold: (c === 2 || c === 3) && Math.random() < 0.16
+              });
+            }
+            board[c] = newCol;
+          }
+
+          if (multIndex < MULTIPLIERS.length - 1) {
+            multIndex++;
+            updateMultiplierUI();
+          }
+
+          renderBoard();
+          await sleep(350);
+          cascadeCount++;
+        } else {
+          break;
+        }
+      }
+
+      // Periksa Scatter untuk Free Spins
+      let scatterCount = 0;
+      for (let c = 0; c < 6; c++) {
+        for (let r = 0; r < REEL_ROWS[c]; r++) {
+          if (board[c][r].id === "SCATTER") scatterCount++;
+        }
+      }
+
+      if (scatterCount >= 3) {
+        const awarded = 10 + (scatterCount - 3) * 2;
+        freeSpinsLeft += awarded;
+        freeSpinsTotal += awarded;
+        document.getElementById("free-spin-status").style.display = "block";
+        document.getElementById("status-banner").style.display = "none";
+        document.getElementById("fs-count").textContent = freeSpinsLeft;
+        document.getElementById("fs-total").textContent = freeSpinsTotal;
+      }
+
+      if (freeSpinsLeft > 0) {
+        freeSpinsLeft--;
+        document.getElementById("fs-count").textContent = freeSpinsLeft;
+        if (freeSpinsLeft === 0) {
+          document.getElementById("free-spin-status").style.display = "none";
+          document.getElementById("status-banner").style.display = "block";
+        }
+      }
+
+      // Hadiah Kemenangan
+      if (spinWinTotal > 0) {
+        balance += spinWinTotal;
+        addWinHistory(spinWinTotal);
+      }
+
+      isSpinning = false;
+      updateUI();
+
+      // Penanganan Auto Play / Free Spin Beruntun
+      if (freeSpinsLeft > 0 || isAuto) {
+        setTimeout(() => {
+          if (isAuto || freeSpinsLeft > 0) executeSpin();
+        }, isTurbo ? 250 : 600);
+      }
+    }
+
+    function addWinHistory(amount) {
+      winHistory.unshift(amount);
+      if (winHistory.length > 5) winHistory.pop();
+      const list = document.getElementById("win-history");
+      list.innerHTML = "";
+      winHistory.forEach(win => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `<span>MENANG</span><span style="color:#4ade80;">+Rp${Math.round(win).toLocaleString("id-ID")}</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    /* Event Listeners */
+    document.getElementById("btn-spin").addEventListener("click", () => {
+      if (isSpinning) {
+        if (isAuto) isAuto = false;
+        quickStopRequested = true;
+        updateUI();
+      } else {
+        executeSpin();
+      }
+    });
+
+    // Ketuk Layar Panggung: Putar saat Diam, Sentak saat Berputar
+    document.getElementById("game-stage").addEventListener("click", (e) => {
+      // Abaikan jika mengetuk tombol, input, atau popup
+      if (e.target.closest("button") || e.target.closest(".overlay") || e.target.closest(".panel-card")) return;
+      if (isSpinning) {
+        quickStopRequested = true;
+      } else {
+        executeSpin();
+      }
+    });
+
+    // Rebet
+    document.getElementById("btn-rebet").addEventListener("click", () => {
+      if (isSpinning) return;
+      const targetIdx = BETS.indexOf(lastPaidBet);
+      if (targetIdx !== -1) {
+        betIndex = targetIdx;
+        updateUI();
+      }
+    });
+
+    document.getElementById("btn-bet-minus").addEventListener("click", () => {
+      if (betIndex > 0 && !isSpinning) {
+        betIndex--;
+        updateUI();
+      }
+    });
+
+    document.getElementById("btn-bet-plus").addEventListener("click", () => {
+      if (betIndex < BETS.length - 1 && !isSpinning) {
+        betIndex++;
+        updateUI();
+      }
+    });
+
+    document.getElementById("btn-turbo").addEventListener("click", () => {
+      isTurbo = !isTurbo;
+      updateUI();
+    });
+
+    document.getElementById("btn-auto").addEventListener("click", () => {
+      if (isAuto) {
+        isAuto = false;
+        updateUI();
+      } else {
+        isAuto = true;
+        updateUI();
+        if (!isSpinning) executeSpin();
+      }
+    });
+
+    // Popup Handlers
+    document.getElementById("btn-open-buy").addEventListener("click", () => {
+      if (!isSpinning) document.getElementById("modal-buy").classList.add("open");
+    });
+    document.getElementById("btn-menu").addEventListener("click", () => {
+      document.getElementById("modal-menu").classList.add("open");
+    });
+    document.getElementById("btn-open-rules").addEventListener("click", () => {
+      document.getElementById("modal-menu").classList.remove("open");
+      document.getElementById("modal-rules").classList.add("open");
+    });
+
+    document.querySelectorAll(".btn-close-modal").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-close");
+        document.getElementById(targetId).classList.remove("open");
+      });
+    });
+
+    document.getElementById("btn-refill").addEventListener("click", () => {
+      balance = Math.max(balance, 100000);
+      updateUI();
+      document.getElementById("modal-menu").classList.remove("open");
+    });
+
+    document.getElementById("btn-confirm-buy").addEventListener("click", () => {
+      const price = currentBet() * 75;
+      if (balance < price) {
+        alert("Saldo simulasi tidak mencukupi untuk Beli Free Spins!");
+        return;
+      }
+      balance -= price;
+      lastPaidBet = currentBet();
+      document.getElementById("modal-buy").classList.remove("open");
+      freeSpinsLeft = 10;
+      freeSpinsTotal = 10;
+      document.getElementById("free-spin-status").style.display = "block";
+      document.getElementById("status-banner").style.display = "none";
+      document.getElementById("fs-count").textContent = 10;
+      document.getElementById("fs-total").textContent = 10;
+      executeSpin(true);
+    });
+
+    // Skala Panggung Otomatis (1416x720) & Rotasi 90° di Layar Ponsel
+    function resizeStage() {
+      const container = document.getElementById("stage-container");
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPortrait = vh > vw;
+
+      if (isPortrait) {
+        const scale = Math.min(vw / 720, vh / 1416);
+        container.style.transform = `rotate(90deg) scale(${scale})`;
+      } else {
+        const scale = Math.min(vw / 1416, vh / 720);
+        container.style.transform = `scale(${scale})`;
+      }
+    }
+
+    window.addEventListener("resize", resizeStage);
+    window.addEventListener("orientationchange", resizeStage);
+
+    // Jalankan Awal
+    initBoard();
+    updateUI();
+    resizeStage();
+  </script>
+</body>
+</html>
